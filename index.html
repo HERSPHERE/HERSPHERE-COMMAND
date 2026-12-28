@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080d18">
+<title>HERSPHERE COMMAND | Administration</title>
+
+<style>
+:root {
+  --bg:#080d18;
+  --panel:#111a2b;
+  --panel2:#172238;
+  --border:#25334b;
+  --blue:#3688ff;
+  --cyan:#42d9f5;
+  --text:#eaf1ff;
+  --muted:#8999b5;
+  --green:#2ed69a;
+  --red:#ff647c;
+  --yellow:#ffc45c;
+}
+*{box-sizing:border-box}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.layout{display:flex;min-height:100vh}
+.sidebar{
+ width:245px;background:#0c1423;border-right:1px solid var(--border);
+ padding:22px 15px;position:fixed;inset:0 auto 0 0;
+ overflow-y:auto;z-index:5;transition:.25s;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:5px 7px 25px}
+.brand-logo{
+ width:40px;height:40px;border-radius:12px;
+ background:linear-gradient(135deg,#1675ff,#37d9e9);
+ display:grid;place-items:center;font-size:21px;font-weight:bold;color:white;
+}
+.brand h2{font-size:16px;margin:0;letter-spacing:1px}
+.brand small{font-size:10px;color:var(--cyan);letter-spacing:2px}
+.nav-label{font-size:10px;color:#63738e;letter-spacing:2px;padding:15px 10px 8px}
+.nav-btn{
+ display:flex;align-items:center;gap:12px;width:100%;
+ border:0;background:transparent;color:#9eacc3;padding:12px;
+ border-radius:9px;text-align:left;margin:3px 0;font-size:13px;
+}
+.nav-btn:hover,.nav-btn.active{background:#172b49;color:#fff}
+.nav-btn.active{border-left:3px solid var(--cyan)}
+.nav-icon{width:20px;text-align:center;font-size:16px}
+.sidebar-bottom{border-top:1px solid var(--border);margin-top:25px;padding:17px 8px}
+.online{font-size:11px;color:var(--green)}
+.main{margin-left:245px;width:calc(100% - 245px);padding:25px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:28px}
+.top-left{display:flex;align-items:center;gap:12px}
+.menu-toggle{display:none;background:var(--panel);border:1px solid var(--border);color:white;padding:9px;border-radius:8px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan)}
+h1{font-size:24px;margin:6px 0}
+.subtitle{font-size:12px;color:var(--muted)}
+.top-right{display:flex;align-items:center;gap:12px}
+.status-pill{border:1px solid #205a49;color:var(--green);padding:8px 12px;border-radius:30px;font-size:11px}
+.admin-avatar{width:36px;height:36px;border-radius:50%;background:#244a7c;display:grid;place-items:center;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+.section-title{font-size:17px;margin:25px 0 15px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:19px;min-width:0;
+}
+.stat-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}
+.stat-icon{font-size:19px}
+.stat-number{font-size:28px;font-weight:bold;margin:15px 0 7px}
+.stat-foot{font-size:11px;color:var(--muted)}
+.green{color:var(--green)}.blue{color:var(--cyan)}.red{color:var(--red)}
+.yellow{color:var(--yellow)}
+.grid-two{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}
+.chart{height:210px;display:flex;align-items:end;gap:12px;padding:20px 5px 25px}
+.bar-wrap{flex:1;height:100%;display:flex;flex-direction:column;justify-content:end;align-items:center;gap:8px}
+.bar{width:65%;min-width:12px;background:linear-gradient(0deg,#1665d9,#3dd8ef);border-radius:5px 5px 0 0}
+.bar-wrap small{font-size:10px;color:var(--muted)}
+.activity{display:flex;gap:11px;padding:13px 0;border-bottom:1px solid var(--border);font-size:12px}
+.activity:last-child{border:0}
+.dot{width:8px;height:8px;background:var(--cyan);border-radius:50%;margin-top:4px;flex-shrink:0}
+.activity small{display:block;color:var(--muted);margin-top:5px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:570px;font-size:12px}
+th{text-align:left;color:var(--muted);font-weight:normal;padding:13px;border-bottom:1px solid var(--border)}
+td{padding:14px 13px;border-bottom:1px solid var(--border)}
+.tag{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;background:#183b36;color:var(--green)}
+.tag.pending{background:#40351d;color:var(--yellow)}
+.tag.danger{background:#43202c;color:var(--red)}
+.action-btn{
+ background:#193a68;border:1px solid #285a95;color:#d9eaff;
+ padding:7px 10px;border-radius:6px;font-size:11px;
+}
+.action-btn:hover{background:#24528c}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:15px}
+.toolbar input,.toolbar select,.field{
+ background:#0b1424;color:var(--text);border:1px solid var(--border);
+ border-radius:8px;padding:11px;outline:none;
+}
+.toolbar input{flex:1;min-width:180px}
+.empty{color:var(--muted);padding:25px;text-align:center;font-size:12px}
+.system-row{display:flex;justify-content:space-between;padding:15px 0;border-bottom:1px solid var(--border);font-size:12px}
+.system-ok{color:var(--green)}
+.form-grid{display:grid;gap:12px;max-width:550px}
+.field{width:100%}
+textarea.field{min-height:100px}
+.primary{
+ border:0;background:linear-gradient(100deg,#1768db,#208ec9);
+ color:white;border-radius:8px;padding:11px 16px;
+}
+.notice{background:#132744;border:1px solid #234c79;color:#b9d8ff;padding:13px;border-radius:9px;font-size:12px;line-height:1.6;margin-bottom:15px}
+.warning{background:#352b19;border:1px solid #66502a;color:#ffe0a0;padding:13px;border-radius:9px;font-size:12px;line-height:1.6}
+.footer{font-size:10px;color:#60708a;text-align:center;margin-top:35px;padding:20px}
+@media(max-width:1000px){.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:700px){
+ .sidebar{transform:translateX(-100%);width:250px}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;width:100%;padding:18px 14px}
+ .menu-toggle{display:block}
+ .topbar{align-items:flex-start}
+ .top-right .status-pill{display:none}
+ .grid-two{grid-template-columns:1fr}
+ h1{font-size:20px}
+}
+@media(max-width:420px){.stats{grid-template-columns:1fr 1fr;gap:9px}.card{padding:13px}.stat-number{font-size:23px}}
+</style>
+</head>
+
+<body>
+<div class="layout">
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="brand-logo">H</div>
+  <div><h2>HERSPHERE</h2><small>COMMAND CENTRE</small></div>
+ </div>
+
+ <div class="nav-label">MAIN CONTROL</div>
+ <button class="nav-btn active" data-page="dashboard"><span class="nav-icon">▦</span>Dashboard</button>
+ <button class="nav-btn" data-page="users"><span class="nav-icon">♙</span>User Management</button>
+ <button class="nav-btn" data-page="reports"><span class="nav-icon">⚑</span>Reports & Cases</button>
+ <button class="nav-btn" data-page="opportunities"><span class="nav-icon">◇</span>Opportunities</button>
+ <button class="nav-btn" data-page="posts"><span class="nav-icon">▤</span>Community Posts</button>
+
+ <div class="nav-label">ORGANISATION</div>
+ <button class="nav-btn" data-page="announcements"><span class="nav-icon">◉</span>Announcements</button>
+ <button class="nav-btn" data-page="notifications"><span class="nav-icon">♧</span>Notifications</button>
+ <button class="nav-btn" data-page="analytics"><span class="nav-icon">▥</span>Analytics</button>
+
+ <div class="nav-label">SECURITY & SYSTEM</div>
+ <button class="nav-btn" data-page="health"><span class="nav-icon">✚</span>System Health</button>
+ <button class="nav-btn" data-page="audit"><span class="nav-icon">◷</span>Audit Log</button>
+ <button class="nav-btn" data-page="settings"><span class="nav-icon">⚙</span>Settings</button>
+
+ <div class="sidebar-bottom">
+  <div class="online">● COMMAND INTERFACE READY</div>
+  <small style="color:#66758e;font-size:10px">HERSPHERE ADMINISTRATION</small>
+ </div>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div class="top-left">
+   <button class="menu-toggle" id="menuToggle">☰</button>
+   <div>
+    <div class="eyebrow">HERSPHERE / CONTROL SYSTEM</div>
+    <h1 id="pageTitle">Dashboard Overview</h1>
+    <div class="subtitle" id="pageSubtitle">Organisation monitoring and administration</div>
+   </div>
+  </div>
+  <div class="top-right">
+   <span class="status-pill">● INTERFACE ONLINE</span>
+   <div class="admin-avatar">A</div>
+  </div>
+ </header>
+
+ <section class="page active" id="dashboard">
+  <div class="notice">
+   Welcome to HERSPHERE COMMAND. This is the independent administration interface.
+   Connect the authorised Google Apps Script backend before using live organisation data.
+  </div>
+  <div class="stats">
+   <div class="card"><div class="stat-top">Registered Users <span class="stat-icon">♙</span></div><div class="stat-number">—</div><div class="stat-foot">Awaiting backend connection</div></div>
+   <div class="card"><div class="stat-top">Open Reports <span class="stat-icon">⚑</span></div><div class="stat-number">—</div><div class="stat-foot">Awaiting backend connection</div></div>
+   <div class="card"><div class="stat-top">Opportunities <span class="stat-icon">◇</span></div><div class="stat-number">—</div><div class="stat-foot">Awaiting backend connection</div></div>
+   <div class="card"><div class="stat-top">Community Posts <span class="stat-icon">▤</span></div><div class="stat-number">—</div><div class="stat-foot">Awaiting backend connection</div></div>
+  </div>
+
+  <h3 class="section-title">Organisation Activity</h3>
+  <div class="grid-two">
+   <div class="card">
+    <div class="stat-top"><strong>Activity Overview</strong><span>DEMO DISPLAY</span></div>
+    <div class="chart">
+     <div class="bar-wrap"><div class="bar" style="height:35%"></div><small>Mon</small></div>
+     <div class="bar-wrap"><div class="bar" style="height:55%"></div><small>Tue</small></div>
+     <div class="bar-wrap"><div class="bar" style="height:45%"></div><small>Wed</small></div>
+     <div class="bar-wrap"><div class="bar" style="height:75%"></div><small>Thu</small></div>
+     <div class="bar-wrap"><div class="bar" style="height:60%"></div><small>Fri</small></div>
+     <div class="bar-wrap"><div class="bar" style="height:90%"></div><small>Sat</small></div>
+     <div class="bar-wrap"><div class="bar" style="height:70%"></div><small>Sun</small></div>
+    </div>
+   </div>
+   <div class="card">
+    <strong style="font-size:13px">System Overview</strong>
+    <div class="system-row"><span>Dashboard interface</span><span class="system-ok">ONLINE</span></div>
+    <div class="system-row"><span>Backend connection</span><span class="yellow">NOT CONNECTED</span></div>
+    <div class="system-row"><span>Database access</span><span class="yellow">NOT VERIFIED</span></div>
+    <div class="system-row"><span>Admin authentication</span><span class="yellow">NOT CONNECTED</span></div>
+   </div>
+  </div>
+
+  <h3 class="section-title">Recent Activity</h3>
+  <div class="card">
+   <div class="empty">Live activity will appear here after backend integration.</div>
+  </div>
+ </section>
+
+ <section class="page" id="users">
+  <h3 class="section-title">User Management</h3>
+  <div class="notice">Manage registered HERSPHERE accounts, roles and account status. Live records will appear after secure backend integration.</div>
+  <div class="toolbar"><input placeholder="Search users..." disabled><button class="action-btn" disabled>Search</button></div>
+  <div class="card"><div class="empty">User records have not been loaded.</div></div>
+ </section>
+
+ <section class="page" id="reports">
+  <h3 class="section-title">Reports & Cases</h3>
+  <div class="warning">Reports may contain sensitive personal information. Access must be restricted to authorised staff. This page does not yet retrieve or display actual reports.</div>
+  <div class="toolbar"><select disabled><option>All report statuses</option><option>Pending</option><option>Reviewed</option><option>Resolved</option></select></div>
+  <div class="card"><div class="empty">No live report data connected.</div></div>
+ </section>
+
+ <section class="page" id="opportunities">
+  <h3 class="section-title">Opportunity Management</h3>
+  <div class="notice">Manage scholarships, grants, internships, training and other opportunities.</div>
+  <div class="card">
+   <h3 style="font-size:14px">Create Opportunity</h3>
+   <div class="form-grid">
+    <input class="field" placeholder="Opportunity title">
+    <select class="field"><option>Choose category</option><option>Scholarship</option><option>Grant</option><option>Internship</option><option>Training</option><option>Job</option></select>
+    <input class="field" placeholder="Application link">
+    <textarea class="field" placeholder="Description"></textarea>
+    <button class="primary" disabled>Publish Opportunity (backend required)</button>
+   </div>
+  </div>
+  <h3 class="section-title">Published Opportunities</h3>
+  <div class="card"><div class="empty">Live opportunities will appear here.</div></div>
+ </section>
+
+ <section class="page" id="posts">
+  <h3 class="section-title">Community Posts</h3>
+  <div class="notice">Review community content and moderate harmful or prohibited material.</div>
+  <div class="card"><div class="empty">Community posts have not been connected.</div></div>
+ </section>
+
+ <section class="page" id="announcements">
+  <h3 class="section-title">Announcements</h3>
+  <div class="card">
+   <div class="form-grid">
+    <input class="field" placeholder="Announcement title">
+    <textarea class="field" placeholder="Write announcement..."></textarea>
+    <button class="primary" disabled>Publish Announcement (backend required)</button>
+   </div>
+  </div>
+ </section>
+
+ <section class="page" id="notifications">
+  <h3 class="section-title">Notifications</h3>
+  <div class="card"><div class="empty">Notification management awaits backend integration.</div></div>
+ </section>
+
+ <section class="page" id="analytics">
+  <h3 class="section-title">Analytics & Insights</h3>
+  <div class="notice">Charts and organisation statistics will be generated from verified backend records. No sample figures are presented as real statistics.</div>
+  <div class="card"><div class="empty">Analytics data not connected.</div></div>
+ </section>
+
+ <section class="page" id="health">
+  <h3 class="section-title">System Health</h3>
+  <div class="card">
+   <div class="system-row"><span>COMMAND interface</span><span class="system-ok">RUNNING</span></div>
+   <div class="system-row"><span>GitHub Pages hosting</span><span class="yellow">VERIFY DEPLOYMENT</span></div>
+   <div class="system-row"><span>Google Apps Script</span><span class="yellow">NOT CONNECTED</span></div>
+   <div class="system-row"><span>Google Sheets database</span><span class="yellow">NOT VERIFIED</span></div>
+   <div class="system-row"><span>Authentication</span><span class="yellow">NOT CONNECTED</span></div>
+  </div>
+ </section>
+
+ <section class="page" id="audit">
+  <h3 class="section-title">Administrator Audit Log</h3>
+  <div class="warning">Audit records must be written and protected on the server. Browser-only records are not reliable security logs.</div>
+  <div class="card"><div class="empty">No server audit records connected.</div></div>
+ </section>
+
+ <section class="page" id="settings">
+  <h3 class="section-title">System Settings</h3>
+  <div class="card">
+   <div class="system-row"><span>Organisation</span><strong>HERSPHERE</strong></div>
+   <div class="system-row"><span>Control interface</span><strong>HERSPHERE COMMAND</strong></div>
+   <div class="system-row"><span>Hosting</span><strong>GitHub Pages</strong></div>
+   <div class="system-row"><span>Backend platform</span><strong>Google Apps Script</strong></div>
+   <div class="system-row"><span>Database</span><strong>Google Sheets</strong></div>
+   <div class="system-row"><span>Firebase</span><strong>NOT USED</strong></div>
+  </div>
+ </section>
+
+ <div class="footer">HERSPHERE COMMAND CENTRE · ADMINISTRATION INTERFACE · VERSION 1.0</div>
+</main>
+</div>
+
+<script>
+const titles = {
+ dashboard:["Dashboard Overview","Organisation monitoring and administration"],
+ users:["User Management","Registered account administration"],
+ reports:["Reports & Cases","Review and manage submitted reports"],
+ opportunities:["Opportunities","Scholarships, grants, internships and jobs"],
+ posts:["Community Posts","Community content moderation"],
+ announcements:["Announcements","Organisation communications"],
+ notifications:["Notifications","Notification administration"],
+ analytics:["Analytics & Insights","Organisation performance"],
+ health:["System Health","Infrastructure and service monitoring"],
+ audit:["Administrator Audit Log","Administrative activity records"],
+ settings:["System Settings","Configuration and platform information"]
+};
+
+function showPage(page){
+ if(!titles[page]) return;
+ document.querySelectorAll(".page").forEach(el=>el.classList.remove("active"));
+ document.querySelectorAll(".nav-btn").forEach(el=>el.classList.remove("active"));
+ document.getElementById(page).classList.add("active");
+ document.querySelector('[data-page="'+page+'"]').classList.add("active");
+ document.getElementById("pageTitle").textContent=titles[page][0];
+ document.getElementById("pageSubtitle").textContent=titles[page][1];
+ document.getElementById("sidebar").classList.remove("open");
+}
+document.querySelectorAll(".nav-btn").forEach(btn=>{
+ btn.addEventListener("click",()=>showPage(btn.dataset.page));
+});
+document.getElementById("menuToggle").addEventListener("click",()=>{
+ document.getElementById("sidebar").classList.toggle("open");
+});
+</script>
+</body>
+</html>
