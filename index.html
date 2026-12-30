@@ -7,7 +7,7 @@
 <title>HERSPHERE COMMAND | Administration</title>
 
 <style>
-:root {
+:root{
   --bg:#080d12;
   --panel:#111a25;
   --panel2:#152231;
@@ -26,6 +26,8 @@ body{
 }
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+.hidden{display:none!important}
+
 .topbar{
   height:62px;display:flex;align-items:center;
   justify-content:space-between;padding:0 22px;
@@ -35,22 +37,26 @@ button{cursor:pointer}
 .brand{display:flex;align-items:center;gap:11px;font-weight:bold}
 .logo{
   width:34px;height:34px;border-radius:9px;
-  display:grid;place-items:center;background:#164c3b;color:#54efb4;
-  font-size:20px;
+  display:grid;place-items:center;background:#164c3b;
+  color:#54efb4;font-size:20px;
 }
-.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:2px}
+.brand small{
+  display:block;color:var(--muted);
+  font-size:9px;letter-spacing:2px;
+}
 .top-actions{display:flex;align-items:center;gap:12px}
 .status{font-size:11px;color:var(--yellow)}
 .avatar{
-  width:35px;height:35px;border-radius:50%;display:grid;
-  place-items:center;background:#194b75;color:white;font-weight:bold;
+  width:35px;height:35px;border-radius:50%;
+  display:grid;place-items:center;background:#194b75;
+  color:white;font-weight:bold;
 }
 .layout{display:flex;min-height:calc(100vh - 62px)}
 .sidebar{
   width:250px;flex-shrink:0;background:#0b1119;
-  border-right:1px solid var(--border);padding:18px 12px;
-  position:sticky;top:62px;height:calc(100vh - 62px);
-  overflow:auto;
+  border-right:1px solid var(--border);
+  padding:18px 12px;position:sticky;top:62px;
+  height:calc(100vh - 62px);overflow:auto;
 }
 .group-title{
   color:#718196;font-size:10px;letter-spacing:2px;
@@ -58,25 +64,28 @@ button{cursor:pointer}
 }
 .nav{
   width:100%;display:flex;align-items:center;gap:12px;
-  text-align:left;border:0;background:transparent;color:#aab7c7;
-  padding:12px;border-radius:8px;margin:2px 0;font-size:13px;
+  text-align:left;border:0;background:transparent;
+  color:#aab7c7;padding:12px;border-radius:8px;
+  margin:2px 0;font-size:13px;
 }
 .nav:hover,.nav.active{background:#142c43;color:#fff}
 .nav.active{border-left:3px solid var(--green)}
 .nav .ico{width:20px;text-align:center;font-size:17px}
 .side-bottom{
   margin:20px 8px 0;padding:14px 4px;
-  border-top:1px solid var(--border);font-size:11px;color:var(--muted);
+  border-top:1px solid var(--border);
+  font-size:11px;color:var(--muted);
 }
 .online{color:var(--green);font-weight:bold}
 main{flex:1;min-width:0;padding:26px}
 .mobile-menu{
-  display:none;border:1px solid var(--border);background:var(--panel);
-  color:white;border-radius:9px;padding:9px 12px;font-size:19px;
+  display:none;border:1px solid var(--border);
+  background:var(--panel);color:white;
+  border-radius:9px;padding:9px 12px;font-size:19px;
 }
 .heading{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:15px;margin-bottom:22px;
+  display:flex;justify-content:space-between;
+  align-items:center;gap:15px;margin-bottom:22px;
 }
 .eyebrow{color:#45cdb0;letter-spacing:3px;font-size:11px}
 h1{font-size:27px;margin:8px 0}
@@ -87,11 +96,18 @@ h1{font-size:27px;margin:8px 0}
   color:white;padding:10px 14px;border-radius:7px;font-size:12px;
 }
 .btn.primary{background:#087c5b;border-color:#087c5b}
+.btn.danger{background:#652b35;border-color:#8b3b48}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .notice{
   padding:16px;border-radius:10px;background:#102a37;
   border:1px solid #24516b;color:#b8d9e9;
   margin-bottom:20px;font-size:13px;line-height:1.6;
+}
+.notice.warning{
+  background:#332a17;border-color:#675020;color:#f3d38e;
+}
+.notice.error{
+  background:#351c24;border-color:#70313e;color:#ffc0c7;
 }
 .grid{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -108,8 +124,8 @@ h1{font-size:27px;margin:8px 0}
 .two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
 .placeholder{
   min-height:125px;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;text-align:center;
-  color:var(--muted);gap:9px;
+  justify-content:center;align-items:center;
+  text-align:center;color:var(--muted);gap:9px;
 }
 .placeholder strong{color:#c4d0dc;font-size:13px}
 .placeholder span{font-size:12px}
@@ -128,7 +144,8 @@ h1{font-size:27px;margin:8px 0}
 .tag.yellow{background:#44351b;color:#f0c36d}
 .tag.red{background:#48252d;color:#ff8992}
 .module-grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:13px;
 }
 .module-card{
   border:1px solid var(--border);background:var(--panel);
@@ -136,31 +153,83 @@ h1{font-size:27px;margin:8px 0}
 }
 .module-card .symbol{font-size:23px;margin-bottom:12px}
 .module-card h3{font-size:14px;margin:0 0 7px}
-.module-card p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+.module-card p{
+  font-size:11px;color:var(--muted);
+  line-height:1.5;margin:0;
+}
 .module-card button{
-  margin-top:13px;background:transparent;color:var(--green);
-  border:0;padding:0;font-size:11px;
+  margin-top:13px;background:transparent;
+  color:var(--green);border:0;padding:0;font-size:11px;
 }
 .panel-title{font-size:15px;font-weight:bold;margin-bottom:14px}
-.hidden{display:none!important}
 .field{display:block;margin:12px 0;color:var(--muted);font-size:12px}
 .field input,.field select,.field textarea{
-  width:100%;margin-top:7px;padding:12px;border-radius:7px;
-  border:1px solid var(--border);background:#09121c;color:white;
+  width:100%;margin-top:7px;padding:12px;
+  border-radius:7px;border:1px solid var(--border);
+  background:#09121c;color:white;
+}
+.field textarea{min-height:100px;resize:vertical}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.form-grid .wide{grid-column:1/-1}
+.table-wrap{width:100%;overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{
+  padding:12px 10px;text-align:left;
+  border-bottom:1px solid var(--border);
+  vertical-align:top;overflow-wrap:anywhere;
+}
+th{color:var(--muted);font-weight:600}
+td{color:#e0eaf0}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
+pre{
+  white-space:pre-wrap;overflow-wrap:anywhere;
+  font-size:12px;color:#c9d9e6;line-height:1.6;
 }
 footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 .overlay{
-  display:none;position:fixed;inset:0;background:#0009;z-index:25;
+  display:none;position:fixed;inset:0;
+  background:#0009;z-index:25;
 }
 .overlay.show{display:block}
+#loginScreen{
+  position:fixed;inset:0;z-index:100;
+  background:radial-gradient(circle at top,#173b35,#080d12 65%);
+  display:flex;align-items:center;justify-content:center;
+  padding:20px;
+}
+.login-card{
+  width:100%;max-width:440px;padding:30px;
+  background:var(--panel);border:1px solid var(--border);
+  border-radius:14px;box-shadow:0 20px 60px #0008;
+}
+.login-card h1{font-size:24px}
+.login-logo{
+  width:48px;height:48px;border-radius:12px;
+  display:grid;place-items:center;background:#164c3b;
+  color:#54efb4;font-size:24px;font-weight:bold;
+  margin-bottom:18px;
+}
+.login-card input{
+  width:100%;padding:12px;border-radius:7px;
+  border:1px solid var(--border);
+  background:#09121c;color:white;margin-top:7px;
+}
+.login-card label{display:block;color:var(--muted);font-size:12px}
+.login-message{font-size:12px;margin-top:14px;color:var(--yellow)}
+#toast{
+  position:fixed;right:20px;bottom:20px;z-index:150;
+  background:#174b39;border:1px solid #287b5b;
+  color:#eafff5;padding:13px 17px;border-radius:9px;
+  max-width:340px;font-size:12px;box-shadow:0 5px 25px #0008;
+}
 @media(max-width:1050px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:700px){
   .sidebar{
-    position:fixed;top:62px;bottom:0;left:-270px;height:auto;
-    z-index:30;transition:left .2s;width:255px;
+    position:fixed;top:62px;bottom:0;left:-270px;
+    height:auto;z-index:30;transition:left .2s;width:255px;
   }
   .sidebar.open{left:0}
   main{padding:20px 15px}
@@ -170,6 +239,8 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
   .two-col{grid-template-columns:1fr}
   .module-grid{grid-template-columns:1fr 1fr}
   .topbar{padding:0 13px}
+  .form-grid{grid-template-columns:1fr}
+  .form-grid .wide{grid-column:auto}
 }
 @media(max-width:390px){
   .module-grid{grid-template-columns:1fr}
@@ -181,6 +252,48 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 
 <body>
 
+<!-- AUTHENTICATION -->
+<section id="loginScreen">
+  <div class="login-card">
+    <div class="login-logo">H</div>
+    <h1>HERSPHERE COMMAND</h1>
+    <p class="subtitle">Secure organisational administration</p>
+
+    <div id="emailStep">
+      <label class="field">
+        Administrator email
+        <input type="email" id="adminEmail"
+          placeholder="Enter your registered email"
+          autocomplete="email">
+      </label>
+      <button class="btn primary" id="sendCodeBtn"
+        style="width:100%" onclick="sendLoginCode()">
+        Send verification code
+      </button>
+    </div>
+
+    <div id="codeStep" class="hidden">
+      <label class="field">
+        Email verification code
+        <input type="text" id="adminCode"
+          placeholder="Enter the code sent to your email"
+          inputmode="numeric" autocomplete="one-time-code">
+      </label>
+      <button class="btn primary" id="verifyCodeBtn"
+        style="width:100%" onclick="verifyLogin()">
+        Verify and enter Command Centre
+      </button>
+      <button class="btn" style="width:100%;margin-top:9px"
+        onclick="backToEmail()">Use another email</button>
+    </div>
+
+    <div class="login-message" id="loginMessage"></div>
+    <p class="metric-foot" style="margin-top:22px">
+      Access is restricted to authorised HERSPHERE staff and administrators.
+    </p>
+  </div>
+</section>
+
 <header class="topbar">
   <div class="brand">
     <div class="logo">H</div>
@@ -190,8 +303,8 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
     </div>
   </div>
   <div class="top-actions">
-    <span class="status" id="connectionStatus">● NOT CONNECTED</span>
-    <div class="avatar" id="avatar">S</div>
+    <span class="status" id="connectionStatus">● CHECKING</span>
+    <div class="avatar" id="avatar">H</div>
   </div>
 </header>
 
@@ -200,32 +313,32 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 
   <aside class="sidebar" id="sidebar">
     <div class="group-title">Command operations</div>
-
-    <button class="nav active" data-page="dashboard"><span class="ico">⌂</span> Command Centre</button>
-    <button class="nav" data-page="threats"><span class="ico">⚠</span> Threat Intelligence</button>
-    <button class="nav" data-page="assets"><span class="ico">▣</span> Asset Matrix</button>
-    <button class="nav" data-page="executive"><span class="ico">▥</span> Executive Intelligence</button>
-    <button class="nav" data-page="observatory"><span class="ico">⌁</span> System Observatory</button>
+    <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span class="ico">⌂</span> Command Centre</button>
+    <button class="nav" data-page="threats" onclick="showPage('threats')"><span class="ico">⚠</span> Threat Intelligence</button>
+    <button class="nav" data-page="assets" onclick="showPage('assets')"><span class="ico">▣</span> Asset Matrix</button>
+    <button class="nav" data-page="executive" onclick="showPage('executive')"><span class="ico">▥</span> Executive Intelligence</button>
+    <button class="nav" data-page="observatory" onclick="showPage('observatory')"><span class="ico">⌁</span> System Observatory</button>
 
     <div class="group-title">Organisation</div>
-    <button class="nav" data-page="users"><span class="ico">♙</span> User Management</button>
-    <button class="nav" data-page="staff"><span class="ico">♟</span> Staff & Administrators</button>
-    <button class="nav" data-page="reports"><span class="ico">⚑</span> Reports & Cases</button>
-    <button class="nav" data-page="opportunities"><span class="ico">◇</span> Opportunities</button>
-    <button class="nav" data-page="community"><span class="ico">▤</span> Community Posts</button>
-    <button class="nav" data-page="announcements"><span class="ico">◉</span> Announcements</button>
-    <button class="nav" data-page="notifications"><span class="ico">♧</span> Notifications</button>
-    <button class="nav" data-page="analytics"><span class="ico">▥</span> Analytics</button>
+    <button class="nav" data-page="users" onclick="showPage('users')"><span class="ico">♙</span> User Management</button>
+    <button class="nav" data-page="staff" onclick="showPage('staff')"><span class="ico">♟</span> Staff & Administrators</button>
+    <button class="nav" data-page="reports" onclick="showPage('reports')"><span class="ico">⚑</span> Reports & Cases</button>
+    <button class="nav" data-page="opportunities" onclick="showPage('opportunities')"><span class="ico">◇</span> Opportunities</button>
+    <button class="nav" data-page="community" onclick="showPage('community')"><span class="ico">▤</span> Community Posts</button>
+    <button class="nav" data-page="announcements" onclick="showPage('announcements')"><span class="ico">◉</span> Announcements</button>
+    <button class="nav" data-page="notifications" onclick="showPage('notifications')"><span class="ico">♧</span> Notifications</button>
+    <button class="nav" data-page="analytics" onclick="showPage('analytics')"><span class="ico">▥</span> Analytics</button>
 
     <div class="group-title">Security & system</div>
-    <button class="nav" data-page="health"><span class="ico">✚</span> System Health</button>
-    <button class="nav" data-page="audit"><span class="ico">◷</span> Audit Log</button>
-    <button class="nav" data-page="settings"><span class="ico">⚙</span> Settings</button>
+    <button class="nav" data-page="health" onclick="showPage('health')"><span class="ico">✚</span> System Health</button>
+    <button class="nav" data-page="audit" onclick="showPage('audit')"><span class="ico">◷</span> Audit Log</button>
+    <button class="nav" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span> Settings</button>
 
     <div class="side-bottom">
-      <div class="online">● COMMAND INTERFACE READY</div>
-      <p>HERSPHERE ADMINISTRATION</p>
-      <p>Private administrative workspace</p>
+      <div class="online">● COMMAND INTERFACE</div>
+      <p id="signedInName">Not signed in</p>
+      <p id="signedInRole">Authentication required</p>
+      <button class="btn" style="width:100%" onclick="logout()">Sign out</button>
     </div>
   </aside>
 
@@ -240,118 +353,16 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
         </div>
       </div>
       <div class="actions">
-        <button class="btn" onclick="showPage('settings')">⚙ Settings</button>
-        <button class="btn primary" onclick="showPage('staff')">＋ Staff Access</button>
+        <button class="btn" onclick="refreshCurrentPage()">↻ Refresh</button>
       </div>
     </div>
 
     <div class="notice" id="connectionNotice">
-      <strong>Welcome to HERSPHERE COMMAND.</strong><br>
-      This is the independent administration interface. Connect the authorised Google Apps Script backend before using live organisation data.
+      Connecting to the authorised HERSPHERE backend.
     </div>
 
-    <!-- DASHBOARD -->
-    <section id="page-dashboard" class="page">
-      <div class="grid">
-        <div class="card">
-          <div class="metric-label">Registered Users</div>
-          <div class="metric-value">—</div>
-          <div class="metric-foot">Awaiting backend connection</div>
-        </div>
-        <div class="card">
-          <div class="metric-label">Open Reports</div>
-          <div class="metric-value">—</div>
-          <div class="metric-foot">Awaiting backend connection</div>
-        </div>
-        <div class="card">
-          <div class="metric-label">Opportunities</div>
-          <div class="metric-value">—</div>
-          <div class="metric-foot">Awaiting backend connection</div>
-        </div>
-        <div class="card">
-          <div class="metric-label">Community Posts</div>
-          <div class="metric-value">—</div>
-          <div class="metric-foot">Awaiting backend connection</div>
-        </div>
-      </div>
-
-      <div class="two-col">
-        <div class="card">
-          <div class="panel-title">Organisation Activity</div>
-          <div class="placeholder">
-            <div class="large-icon">▥</div>
-            <strong>Activity analytics</strong>
-            <span>Live statistics will appear after backend integration.</span>
-          </div>
-        </div>
-        <div class="card">
-          <div class="panel-title">System Overview</div>
-          <div class="list-row"><span>Website connection</span><span class="tag yellow">Pending</span></div>
-          <div class="list-row"><span>Backend connection</span><span class="tag yellow">Pending</span></div>
-          <div class="list-row"><span>Database connection</span><span class="tag yellow">Pending</span></div>
-          <div class="list-row"><span>Admin authentication</span><span class="tag yellow">Pending</span></div>
-        </div>
-      </div>
-
-      <h2 class="section-title">Priority Operations</h2>
-      <div class="card">
-        <div class="placeholder">
-          <div class="large-icon">⚑</div>
-          <strong>No live alert information yet</strong>
-          <span>Alerts will be displayed when connected to the backend and monitoring sources.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ALL OTHER MODULES -->
-    <section id="page-modules" class="page hidden">
-      <div class="notice" id="moduleNotice">
-        This operational section is prepared in the command interface. Live actions and records will be enabled after backend integration.
-      </div>
-      <div class="module-grid" id="moduleCards"></div>
-      <div class="card" style="margin-top:18px">
-        <div class="panel-title" id="modulePanelTitle">Operational information</div>
-        <div class="placeholder">
-          <div class="large-icon">◈</div>
-          <strong id="modulePanelStatus">Backend connection required</strong>
-          <span>Live records and administrative controls will be loaded from the authorised backend.</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- SUPER ADMIN -->
-    <section id="page-superadmin" class="page hidden">
-      <div class="notice">
-        <strong>Highest Authority Control</strong><br>
-        This area is reserved for the HERSPHERE Super Admin. Its controls will only become available after the backend verifies your Super Admin identity.
-      </div>
-      <div class="grid">
-        <div class="card"><div class="metric-label">Authority level</div><div class="metric-value" style="font-size:20px">SUPER ADMIN</div><div class="metric-foot">Exclusive command</div></div>
-        <div class="card"><div class="metric-label">Staff invitations</div><div class="metric-value">—</div><div class="metric-foot">Awaiting connection</div></div>
-        <div class="card"><div class="metric-label">Departments</div><div class="metric-value">—</div><div class="metric-foot">Awaiting connection</div></div>
-        <div class="card"><div class="metric-label">System access</div><div class="metric-value">—</div><div class="metric-foot">Awaiting verification</div></div>
-      </div>
-      <div class="card">
-        <div class="panel-title">Super Admin command permissions</div>
-        <div class="list-row">Invite administrators <span class="tag yellow">Backend pending</span></div>
-        <div class="list-row">Assign departmental roles <span class="tag yellow">Backend pending</span></div>
-        <div class="list-row">Suspend or revoke staff access <span class="tag yellow">Backend pending</span></div>
-        <div class="list-row">Global system configuration <span class="tag yellow">Backend pending</span></div>
-        <div class="list-row">Review complete audit records <span class="tag yellow">Backend pending</span></div>
-      </div>
-    </section>
-
-    <!-- LOGIN -->
-    <section id="page-login" class="page hidden">
-      <div class="card" style="max-width:520px;margin:auto">
-        <div class="panel-title">Administrator authentication</div>
-        <p class="subtitle">Sign in using your authorised HERSPHERE administrator account.</p>
-        <label class="field">Administrator email
-          <input type="email" id="adminEmail" placeholder="Enter your verified email address">
-        </label>
-        <button class="btn primary" style="width:100%" disabled>Backend connection required</button>
-        <p class="metric-foot">Login and verification will be activated when the existing Apps Script authentication is connected.</p>
-      </div>
+    <section id="pageContent">
+      <div class="card placeholder">Loading command information...</div>
     </section>
 
     <footer>
@@ -360,27 +371,53 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
   </main>
 </div>
 
+<div id="toast" class="hidden"></div>
+
 <script>
-/*
-  CONNECTION CONFIGURATION
-  We will add your real Apps Script Web App URL in the next stage.
-  Never put a private password, API secret or database credential here.
-*/
-const API_URL = "https://script.google.com/macros/s/AKfycby6eRZpUEF5Dl66J0dGbP7spG2AK4UGqfZojvUS-Yxth9uRH32x0Wppfl56jfLCOFBxaw/exec";
+"use strict";
+
+/* =========================================================
+   HERSPHERE COMMAND CENTRE
+   Compatible with HERSPHERE Code.gs v4.0.0
+   Existing Apps Script backend and existing database.
+   ========================================================= */
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycby6eRZpUEF5Dl66J0dGbP7spG2AK4UGqfZojvUS-Yxth9uRH32x0Wppfl56jfLCOFBxaw/exec";
+
+const SESSION_KEY = "HERSPHERE_COMMAND_SESSION_V4";
+
+let token = sessionStorage.getItem(SESSION_KEY) || "";
+let currentUser = null;
+let currentPage = "dashboard";
+let currentData = {};
+let busy = false;
+
+const roleNames = {
+  super_admin:"Super Administrator",
+  executive_admin:"Executive Administrator",
+  scholarship_officer:"Scholarship Officer",
+  internship_officer:"Internship Officer",
+  safespace_officer:"SafeSpace Officer",
+  community_moderator:"Community Moderator",
+  finance_officer:"Finance Officer",
+  member:"Member",
+  organization:"Organization"
+};
 
 const pages = {
  dashboard:["Dashboard Overview","Organisation monitoring and administration"],
- threats:["Threat Intelligence","Security events, alerts and investigations"],
- assets:["Asset Matrix","Organisation assets and infrastructure"],
+ threats:["Threat Intelligence","Security events and security monitoring"],
+ assets:["Asset Matrix","Organisational assets and infrastructure"],
  executive:["Executive Intelligence","Strategic organisational reporting"],
  observatory:["System Observatory","Backend and infrastructure observation"],
  users:["User Management","Member accounts and access administration"],
  staff:["Staff & Administrators","Invitations, departments and staff permissions"],
- reports:["Reports & Cases","Reports, complaints and SafeSpace case management"],
+ reports:["Reports & Cases","Reports, review queues and case limitations"],
  opportunities:["Opportunities","Scholarships, grants and internships"],
  community:["Community Posts","Community content and moderation"],
  announcements:["Announcements","Official organisational communications"],
- notifications:["Notifications","Administrative and organisational notifications"],
+ notifications:["Notifications","Organisational notifications"],
  analytics:["Analytics","Organisational performance and statistics"],
  health:["System Health","Website, backend and database health"],
  audit:["Audit Log","Administrative actions and accountability"],
@@ -388,119 +425,896 @@ const pages = {
 };
 
 const moduleInfo = {
- threats:[["⚠","Security alerts","Monitor security events and suspicious activity."],["⌁","Incident investigations","Review incidents and investigation status."],["◷","Login monitoring","Review failed login activity."]],
- assets:[["▣","Member accounts","Organisational member records."],["♟","Staff assets","Staff and departmental records."],["▤","Infrastructure","Website and backend components."]],
- executive:[["▥","Executive reports","Organisational performance reports."],["◈","Department performance","Departmental activity and outcomes."],["▤","Export reports","Prepare downloadable reports."]],
- observatory:[["⌁","Backend monitoring","Monitor Apps Script availability."],["▣","Database status","Check database connectivity."],["◷","API monitoring","Review API health and response information."]],
- users:[["♙","Member directory","View and manage member accounts."],["✓","Account verification","Review verification status."],["⊘","Account status","Suspend or reactivate accounts."]],
- staff:[["✉","Invite staff","Invite authorised staff by email."],["♟","Role management","Assign departmental permissions."],["⊘","Access revocation","Remove or suspend staff access."]],
- reports:[["⚑","Incoming reports","Review submitted reports."],["◷","Case tracking","Track case handling and progress."],["✓","Case resolution","Record authorised outcomes."]],
- opportunities:[["◇","Scholarships","Manage scholarship opportunities."],["▣","Grants","Manage grants."],["▤","Internships","Manage internship opportunities."]],
- community:[["▤","Post management","Review community posts."],["⚑","Reported content","Review reported posts."],["✓","Moderation","Manage content moderation decisions."]],
- announcements:[["◉","Publish announcement","Prepare official announcements."],["▤","Published notices","Review existing announcements."],["◷","Announcement history","Review publication records."]],
- notifications:[["♧","Admin notifications","Review administrative alerts."],["✉","Member notifications","Manage member notification workflows."],["◷","Notification history","Review notification records."]],
- analytics:[["▥","User analytics","Review member statistics."],["▥","Service analytics","Review service activity."],["▥","Performance","Review organisational performance."]],
- health:[["✚","Website health","Check public website availability."],["✚","Backend health","Check backend availability."],["▣","Database health","Check database connectivity."]],
- audit:[["◷","Admin activity","Review administrative actions."],["♟","Staff activity","Review staff activity."],["▤","Security history","Review recorded security events."]],
- settings:[["⚙","Organisation settings","Manage approved organisation settings."],["🔐","Security settings","Manage security configuration."],["🌐","Language settings","Manage language preferences."]]
+ threats:[
+  ["⚠","Security events","View recorded backend security information."],
+  ["⌁","System security","Review security information supplied by the backend."]
+ ],
+ assets:[
+  ["▣","Asset records","View organisational asset information."],
+  ["▤","Infrastructure","Review available infrastructure records."]
+ ],
+ executive:[
+  ["▥","Executive information","View executive intelligence from the backend."],
+  ["◈","Organisational overview","Review organisational overview information."]
+ ],
+ observatory:[
+  ["⌁","Backend monitoring","Check Apps Script system health."],
+  ["▣","Database status","Review backend database health information."],
+  ["◷","System activity","Review recorded system activity."]
+ ],
+ users:[
+  ["♙","Member directory","View registered user accounts."],
+  ["✓","Account status","Review user account status and role."]
+ ],
+ staff:[
+  ["✉","Invite staff","Invite authorised staff members."],
+  ["♟","Staff directory","View registered staff and roles."]
+ ],
+ reports:[
+  ["⚑","Review queue","View items returned by the administrative queue."],
+  ["◷","Case management","A dedicated private case-management API is not available in v4.0.0."]
+ ],
+ opportunities:[
+  ["◇","Opportunity review","View opportunity records returned by the review queue."],
+  ["▤","Opportunity management","Review available moderation information."]
+ ],
+ community:[
+  ["▤","Community posts","View community-related queue records."],
+  ["⚑","Content reports","Review reported content where returned by the backend."]
+ ],
+ announcements:[
+  ["◉","Publish announcement","Publish an official organisational announcement."],
+  ["▤","Review queue","View available announcement queue records."]
+ ],
+ notifications:[
+  ["♧","My notifications","View notifications for your signed-in account."]
+ ],
+ analytics:[
+  ["▥","Dashboard statistics","View administrative dashboard information."],
+  ["▥","Command overview","View command overview information."]
+ ],
+ health:[
+  ["✚","Backend health","View Apps Script health information."],
+  ["▣","System health","View command system health information."]
+ ],
+ audit:[
+  ["◷","Administrative activity","View recorded administrative audit information."]
+ ],
+ settings:[
+  ["⚙","System settings","View settings returned by the backend."]
+ ]
 };
+
+/* ---------- COMMON HELPERS ---------- */
+
+function $(id){return document.getElementById(id)}
+
+function esc(value){
+  return String(value ?? "").replace(/[&<>"']/g,c=>({
+    "&":"&amp;","<":"&lt;",">":"&gt;",
+    '"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function toast(message){
+  $("toast").textContent=message;
+  $("toast").classList.remove("hidden");
+  setTimeout(()=>$("toast").classList.add("hidden"),3500);
+}
+
+function setLoginMessage(message){
+  $("loginMessage").textContent=message;
+}
+
+function showConnection(message,color){
+  $("connectionStatus").textContent=message;
+  $("connectionStatus").style.color=color || "var(--yellow)";
+}
+
+function isSuperAdmin(){
+  return currentUser && currentUser.role==="super_admin";
+}
+
+function isStaffRole(){
+  return currentUser && [
+    "super_admin",
+    "executive_admin",
+    "scholarship_officer",
+    "internship_officer",
+    "safespace_officer",
+    "community_moderator",
+    "finance_officer"
+  ].includes(currentUser.role);
+}
+
+function display(value){
+  if(value===null || value===undefined || value==="") return "—";
+  if(typeof value==="object") return esc(JSON.stringify(value));
+  return esc(value);
+}
+
+function getRows(data,keys=[]){
+  if(Array.isArray(data)) return data;
+  if(!data || typeof data!=="object") return [];
+  for(const key of keys){
+    if(Array.isArray(data[key])) return data[key];
+  }
+  return [];
+}
+
+function jsonPanel(data){
+  return `<div class="card"><pre>${esc(JSON.stringify(data,null,2))}</pre></div>`;
+}
+
+function tableHTML(rows,columns){
+  if(!rows.length){
+    return `<div class="empty">No records were returned by the backend.</div>`;
+  }
+
+  return `<div class="table-wrap"><table>
+    <thead><tr>${columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead>
+    <tbody>
+      ${rows.map(row=>`<tr>
+        ${columns.map(c=>{
+          const value=c.get?c.get(row):row[c.key];
+          return `<td>${display(value)}</td>`;
+        }).join("")}
+      </tr>`).join("")}
+    </tbody>
+  </table></div>`;
+}
+
+function simpleTable(rows){
+  if(!rows.length) return `<div class="empty">No records returned.</div>`;
+  const keys=Object.keys(rows[0]).slice(0,8);
+  return tableHTML(rows,keys.map(k=>({key:k,label:k})));
+}
+
+function metric(label,value,note){
+  return `<div class="card">
+    <div class="metric-label">${esc(label)}</div>
+    <div class="metric-value">${display(value)}</div>
+    <div class="metric-foot">${esc(note || "Backend information")}</div>
+  </div>`;
+}
+
+function render(title,subtitle,html){
+  $("pageTitle").textContent=title;
+  $("pageSubtitle").textContent=subtitle;
+  $("pageContent").innerHTML=html;
+}
+
+function setNotice(message,type="normal"){
+  $("connectionNotice").className="notice"+(type==="warning"?" warning":type==="error"?" error":"");
+  $("connectionNotice").innerHTML=message;
+}
+
+/* ---------- BACKEND REQUEST ---------- */
+
+async function api(action,fields={}){
+  const payload={action,...fields};
+  if(token) payload.token=token;
+
+  const response=await fetch(API_URL,{
+    method:"POST",
+    headers:{
+      "Content-Type":"text/plain;charset=utf-8"
+    },
+    body:JSON.stringify(payload)
+  });
+
+  if(!response.ok){
+    throw new Error("Backend HTTP error: "+response.status);
+  }
+
+  const result=await response.json();
+
+  if(!result || result.ok!==true){
+    throw new Error(result?.error || "The backend rejected the request.");
+  }
+
+  return result.data ?? {};
+}
+
+async function healthCheck(){
+  try{
+    const response=await fetch(API_URL+"?action=health");
+    if(!response.ok) throw new Error("Health request failed");
+    const result=await response.json();
+
+    showConnection("● BACKEND RESPONDING","var(--green)");
+    return result;
+  }catch(error){
+    showConnection("● CONNECTION ERROR","var(--red)");
+    return null;
+  }
+}
+
+/* ---------- LOGIN AND AUTHENTICATION ---------- */
+
+async function sendLoginCode(){
+  const email=$("adminEmail").value.trim().toLowerCase();
+
+  if(!email || !email.includes("@")){
+    setLoginMessage("Please enter a valid email address.");
+    return;
+  }
+
+  $("sendCodeBtn").disabled=true;
+  setLoginMessage("Requesting verification code...");
+
+  try{
+    await api("requestLoginCode",{email});
+
+    $("emailStep").classList.add("hidden");
+    $("codeStep").classList.remove("hidden");
+    setLoginMessage("Verification code requested. Check your email.");
+  }catch(error){
+    setLoginMessage(error.message);
+  }finally{
+    $("sendCodeBtn").disabled=false;
+  }
+}
+
+function backToEmail(){
+  $("codeStep").classList.add("hidden");
+  $("emailStep").classList.remove("hidden");
+  $("adminCode").value="";
+  setLoginMessage("");
+}
+
+async function verifyLogin(){
+  const email=$("adminEmail").value.trim().toLowerCase();
+  const code=$("adminCode").value.trim();
+
+  if(!code){
+    setLoginMessage("Enter your verification code.");
+    return;
+  }
+
+  $("verifyCodeBtn").disabled=true;
+  setLoginMessage("Verifying account...");
+
+  try{
+    const data=await api("verifyLoginCode",{email,code});
+
+    if(!data.token){
+      throw new Error("The backend did not return a session token.");
+    }
+
+    token=data.token;
+    sessionStorage.setItem(SESSION_KEY,token);
+
+    await verifyCurrentUser();
+  }catch(error){
+    setLoginMessage(error.message);
+  }finally{
+    $("verifyCodeBtn").disabled=false;
+  }
+}
+
+async function verifyCurrentUser(){
+  const data=await api("me");
+  currentUser=data.user || data;
+
+  if(!currentUser || !currentUser.email){
+    throw new Error("Your account could not be verified.");
+  }
+
+  if(!isStaffRole()){
+    token="";
+    currentUser=null;
+    sessionStorage.removeItem(SESSION_KEY);
+    throw new Error("Your account does not have Command Centre access.");
+  }
+
+  $("loginScreen").classList.add("hidden");
+  $("signedInName").textContent=currentUser.name || currentUser.email;
+  $("signedInRole").textContent=roleNames[currentUser.role] || currentUser.role;
+  $("avatar").textContent=(currentUser.name || currentUser.email).charAt(0).toUpperCase();
+
+  showConnection("● AUTHENTICATED","var(--green)");
+  setNotice("<strong>Command Centre connected.</strong><br>Your account has been authenticated by the HERSPHERE backend.");
+
+  await showPage("dashboard");
+}
+
+async function logout(){
+  try{
+    await api("logout");
+  }catch(error){}
+
+  token="";
+  currentUser=null;
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+/* ---------- NAVIGATION ---------- */
 
 function closeMenu(){
- document.getElementById("sidebar").classList.remove("open");
- document.getElementById("overlay").classList.remove("show");
+  $("sidebar").classList.remove("open");
+  $("overlay").classList.remove("show");
 }
+
 function toggleMenu(){
- document.getElementById("sidebar").classList.toggle("open");
- document.getElementById("overlay").classList.toggle("show");
+  $("sidebar").classList.toggle("open");
+  $("overlay").classList.toggle("show");
 }
 
-function showPage(id){
- document.querySelectorAll(".page").forEach(p=>p.classList.add("hidden"));
- document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
+async function showPage(id){
+  if(!currentUser){
+    toast("Please sign in first.");
+    return;
+  }
 
- const selected=document.getElementById("page-"+id);
- if(selected) selected.classList.remove("hidden");
-
- const nav=document.querySelector('.nav[data-page="'+id+'"]');
- if(nav) nav.classList.add("active");
-
- if(id==="superadmin"){
-  document.getElementById("pageTitle").textContent="Super Admin Command";
-  document.getElementById("pageSubtitle").textContent="Highest authority and executive control";
- }else if(id==="login"){
-  document.getElementById("pageTitle").textContent="Administrator Login";
-  document.getElementById("pageSubtitle").textContent="Secure staff authentication";
- }else if(pages[id]){
-  document.getElementById("pageTitle").textContent=pages[id][0];
-  document.getElementById("pageSubtitle").textContent=pages[id][1];
- }
-
- closeMenu();
-}
-
-document.querySelectorAll(".nav").forEach(button=>{
- button.addEventListener("click",()=>showPage(button.dataset.page));
-});
-
-function renderModules(id){
- const container=document.getElementById("moduleCards");
- container.innerHTML="";
- (moduleInfo[id]||[]).forEach(item=>{
-  const card=document.createElement("div");
-  card.className="module-card";
-  const symbol=document.createElement("div");
-  symbol.className="symbol";
-  symbol.textContent=item[0];
-  const title=document.createElement("h3");
-  title.textContent=item[1];
-  const description=document.createElement("p");
-  description.textContent=item[2];
-  const button=document.createElement("button");
-  button.textContent="Open operation →";
-  button.addEventListener("click",()=>{
-   document.getElementById("modulePanelTitle").textContent=item[1];
-   document.getElementById("modulePanelStatus").textContent="Waiting for authorised backend integration";
+  currentPage=id;
+  document.querySelectorAll(".nav").forEach(button=>{
+    button.classList.toggle("active",button.dataset.page===id);
   });
-  card.append(symbol,title,description,button);
-  container.appendChild(card);
- });
+
+  closeMenu();
+
+  const page=pages[id];
+  if(!page) return;
+
+  render(page[0],page[1],`<div class="card placeholder">Loading backend information...</div>`);
+
+  try{
+    switch(id){
+      case "dashboard": await loadDashboard(); break;
+      case "threats": await loadThreats(); break;
+      case "assets": await loadAssets(); break;
+      case "executive": await loadExecutive(); break;
+      case "observatory": await loadObservatory(); break;
+      case "users": await loadUsers(); break;
+      case "staff": await loadStaff(); break;
+      case "reports": await loadReports(); break;
+      case "opportunities": await loadOpportunities(); break;
+      case "community": await loadCommunity(); break;
+      case "announcements": await loadAnnouncements(); break;
+      case "notifications": await loadNotifications(); break;
+      case "analytics": await loadAnalytics(); break;
+      case "health": await loadHealth(); break;
+      case "audit": await loadAudit(); break;
+      case "settings": await loadSettings(); break;
+    }
+  }catch(error){
+    render(page[0],page[1],
+      `<div class="notice error"><strong>Backend response error</strong><br>${esc(error.message)}</div>
+       <button class="btn" onclick="refreshCurrentPage()">Try again</button>`);
+  }
 }
+
+async function refreshCurrentPage(){
+  await healthCheck();
+  await showPage(currentPage);
+}
+
+/* ---------- DASHBOARD ---------- */
+
+async function loadDashboard(){
+  const results=await Promise.allSettled([
+    api("adminDashboard"),
+    api("commandOverview")
+  ]);
+
+  const admin=results[0].status==="fulfilled"?results[0].value:null;
+  const command=results[1].status==="fulfilled"?results[1].value:null;
+
+  currentData.dashboard={admin,command};
+
+  const d=admin || command || {};
+  const cards=[];
+
+  function addMetric(label,possibleKeys){
+    for(const key of possibleKeys){
+      if(d[key]!==undefined && (typeof d[key]==="number" || typeof d[key]==="string")){
+        cards.push(metric(label,d[key],"Live backend value"));
+        return;
+      }
+    }
+  }
+
+  addMetric("Registered Users",["totalUsers","users","userCount","total_users"]);
+  addMetric("Open Reports",["openReports","pendingReports","reports","open_reports"]);
+  addMetric("Opportunities",["totalOpportunities","opportunities","opportunityCount"]);
+  addMetric("Community Posts",["totalPosts","posts","postCount"]);
+
+  if(!cards.length){
+    cards.push(metric("Dashboard response","Received","Backend returned dashboard information"));
+    cards.push(metric("Command response",command?"Received":"Unavailable","Command overview"));
+    cards.push(metric("User data","Not extracted","Check response fields below"));
+    cards.push(metric("Live metrics","Pending","No metric field identified"));
+  }
+
+  render("Dashboard Overview",
+    "Live organisational information returned by your backend.",
+    `<div class="grid">${cards.join("")}</div>
+    <div class="two-col">
+      <div class="card">
+        <div class="panel-title">Administrative Dashboard</div>
+        ${admin?jsonPanel(admin):`<div class="empty">adminDashboard did not return data.</div>`}
+      </div>
+      <div class="card">
+        <div class="panel-title">Command Overview</div>
+        ${command?jsonPanel(command):`<div class="empty">commandOverview did not return data.</div>`}
+      </div>
+    </div>`);
+}
+
+/* ---------- SECURITY ---------- */
+
+async function loadThreats(){
+  const data=await api("commandSecurity");
+  currentData.threats=data;
+
+  const rows=getRows(data,["events","securityEvents","items","records","logs"]);
+
+  render("Threat Intelligence",
+    "Recorded security information supplied by the backend.",
+    `<div class="notice warning">
+      This section displays backend security records. It is not an independent live intrusion-detection service.
+    </div>
+    ${rows.length?`<div class="card">${simpleTable(rows)}</div>`:jsonPanel(data)}`);
+}
+
+/* ---------- ASSETS ---------- */
+
+async function loadAssets(){
+  const data=await api("commandAssets");
+  currentData.assets=data;
+  const rows=getRows(data,["assets","items","records"]);
+
+  render("Asset Matrix",
+    "Organisational asset information supplied by the backend.",
+    rows.length?`<div class="card">${simpleTable(rows)}</div>`:jsonPanel(data));
+}
+
+/* ---------- EXECUTIVE ---------- */
+
+async function loadExecutive(){
+  const data=await api("commandExecutive");
+  currentData.executive=data;
+
+  render("Executive Intelligence",
+    "Executive information returned by the backend.",
+    jsonPanel(data));
+}
+
+/* ---------- OBSERVATORY ---------- */
+
+async function loadObservatory(){
+  const results=await Promise.allSettled([
+    api("commandSystemHealth"),
+    api("commandActivity")
+  ]);
+
+  const health=results[0].status==="fulfilled"?results[0].value:null;
+  const activity=results[1].status==="fulfilled"?results[1].value:null;
+
+  currentData.observatory={health,activity};
+
+  render("System Observatory",
+    "Backend monitoring and recorded system activity.",
+    `<div class="two-col">
+      <div class="card">
+        <div class="panel-title">System health information</div>
+        ${health?jsonPanel(health):`<div class="empty">Health information unavailable.</div>`}
+      </div>
+      <div class="card">
+        <div class="panel-title">System activity</div>
+        ${activity?jsonPanel(activity):`<div class="empty">Activity information unavailable.</div>`}
+      </div>
+    </div>`);
+}
+
+/* ---------- USERS ---------- */
+
+async function loadUsers(){
+  const data=await api("adminUsers");
+  currentData.users=data;
+
+  const rows=getRows(data,["users","items","records"]);
+
+  render("User Management",
+    "Registered accounts returned by the administrative backend.",
+    `<div class="card">
+      ${rows.length?tableHTML(rows,[
+        {label:"Name",get:r=>r.name},
+        {label:"Email",get:r=>r.email},
+        {label:"Role",get:r=>r.role},
+        {label:"Status",get:r=>r.status},
+        {label:"Account ID",get:r=>r.id || r.userId}
+      ]):jsonPanel(data)}
+    </div>
+    <div class="notice warning" style="margin-top:15px">
+      Account status changes are not enabled here until the exact v4.0.0 adminChangeUserStatus request fields are confirmed.
+    </div>`);
+}
+
+/* ---------- STAFF ---------- */
+
+async function loadStaff(){
+  const data=await api("commandStaffList");
+  currentData.staff=data;
+  const rows=getRows(data,["staff","users","items","records","members"]);
+
+  let inviteForm="";
+
+  if(isSuperAdmin()){
+    inviteForm=`
+      <div class="card" style="margin-bottom:17px">
+        <div class="panel-title">Invite a staff member</div>
+        <div class="form-grid">
+          <label class="field">Full name
+            <input id="inviteName" placeholder="Staff member name">
+          </label>
+          <label class="field">Email address
+            <input id="inviteEmail" type="email" placeholder="staff@example.com">
+          </label>
+          <label class="field wide">Staff role
+            <select id="inviteRole">
+              <option value="executive_admin">Executive Admin</option>
+              <option value="scholarship_officer">Scholarship Officer</option>
+              <option value="internship_officer">Internship Officer</option>
+              <option value="safespace_officer">SafeSpace Officer</option>
+              <option value="community_moderator">Community Moderator</option>
+              <option value="finance_officer">Finance Officer</option>
+            </select>
+          </label>
+        </div>
+        <button class="btn primary" onclick="inviteStaff()">Send staff invitation</button>
+      </div>`;
+  }else{
+    inviteForm=`<div class="notice warning">Only the Super Admin can invite staff members.</div>`;
+  }
+
+  render("Staff & Administrators",
+    "Staff records and authorised staff invitations.",
+    `${inviteForm}
+    <div class="card">
+      <div class="panel-title">Staff directory</div>
+      ${rows.length?tableHTML(rows,[
+        {label:"Name",get:r=>r.name},
+        {label:"Email",get:r=>r.email},
+        {label:"Role",get:r=>r.role},
+        {label:"Status",get:r=>r.status}
+      ]):jsonPanel(data)}
+    </div>`);
+}
+
+async function inviteStaff(){
+  if(!isSuperAdmin()){
+    toast("Only the Super Admin can invite staff.");
+    return;
+  }
+
+  const name=$("inviteName").value.trim();
+  const email=$("inviteEmail").value.trim().toLowerCase();
+  const role=$("inviteRole").value;
+
+  if(!name || !email || !email.includes("@")){
+    toast("Enter a valid name and email address.");
+    return;
+  }
+
+  try{
+    const data=await api("commandInviteStaff",{name,email,role});
+    toast(data.message || "Staff invitation request completed.");
+    await loadStaff();
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+/* ---------- REPORTS AND REVIEW QUEUE ---------- */
+
+async function loadReports(){
+  const data=await api("adminQueue");
+  currentData.reports=data;
+
+  const rows=getRows(data,["items","queue","reports","records"]);
+
+  render("Reports & Cases",
+    "Administrative review queue and available report records.",
+    `<div class="notice warning">
+      Code.gs v4.0.0 provides an administrative review queue, but does not provide a dedicated private SafeSpace case-intake and case-management API. This page will not claim that private cases are being managed here.
+    </div>
+    <div class="card">
+      <div class="panel-title">Administrative review queue</div>
+      ${rows.length?simpleTable(rows):jsonPanel(data)}
+    </div>`);
+}
+
+/* ---------- OPPORTUNITIES ---------- */
+
+async function loadOpportunities(){
+  const data=await api("adminQueue");
+  currentData.opportunities=data;
+
+  const rows=getRows(data,["opportunities","items","queue","records"]);
+
+  render("Opportunities",
+    "Opportunity items returned by the administrative review queue.",
+    `<div class="notice">
+      Opportunity review data is taken from the existing adminQueue endpoint. The exact reviewItem action parameters must be matched before approve/reject buttons are enabled.
+    </div>
+    <div class="card">${rows.length?simpleTable(rows):jsonPanel(data)}</div>`);
+}
+
+/* ---------- COMMUNITY ---------- */
+
+async function loadCommunity(){
+  const data=await api("adminQueue");
+  currentData.community=data;
+
+  const rows=getRows(data,["posts","community","items","queue","records"]);
+
+  render("Community Posts",
+    "Community records returned by the administrative review queue.",
+    `<div class="notice">
+      Community moderation records are displayed when they are returned by the backend queue.
+    </div>
+    <div class="card">${rows.length?simpleTable(rows):jsonPanel(data)}</div>`);
+}
+
+/* ---------- ANNOUNCEMENTS ---------- */
+
+async function loadAnnouncements(){
+  const results=await Promise.allSettled([
+    api("adminQueue"),
+    api("listAnnouncements")
+  ]);
+
+  const queue=results[0].status==="fulfilled"?results[0].value:null;
+  const published=results[1].status==="fulfilled"?results[1].value:null;
+
+  currentData.announcements={queue,published};
+
+  let form="";
+
+  if(isSuperAdmin()){
+    form=`
+      <div class="card" style="margin-bottom:17px">
+        <div class="panel-title">Publish official announcement</div>
+        <label class="field">Announcement title
+          <input id="announcementTitle" placeholder="Enter announcement title">
+        </label>
+        <label class="field">Announcement message
+          <textarea id="announcementMessage" placeholder="Write the official announcement"></textarea>
+        </label>
+        <button class="btn primary" onclick="publishAnnouncement()">Publish announcement</button>
+      </div>`;
+  }else{
+    form=`<div class="notice warning">Only the Super Admin can publish announcements through this interface.</div>`;
+  }
+
+  const publishedRows=getRows(published,["announcements","items","records"]);
+
+  render("Announcements",
+    "Official HERSPHERE communications.",
+    `${form}
+    <div class="card">
+      <div class="panel-title">Published announcements</div>
+      ${publishedRows.length?tableHTML(publishedRows,[
+        {label:"Title",get:r=>r.title},
+        {label:"Message",get:r=>r.message},
+        {label:"Date",get:r=>r.createdAt}
+      ]):published?jsonPanel(published):`<div class="empty">Published announcements unavailable.</div>`}
+    </div>`);
+}
+
+async function publishAnnouncement(){
+  if(!isSuperAdmin()){
+    toast("Only the Super Admin can publish announcements.");
+    return;
+  }
+
+  const title=$("announcementTitle").value.trim();
+  const message=$("announcementMessage").value.trim();
+
+  if(!title || !message){
+    toast("Enter an announcement title and message.");
+    return;
+  }
+
+  try{
+    const data=await api("adminPublishAnnouncement",{title,message});
+    toast(data.message || "Announcement submitted.");
+    await loadAnnouncements();
+  }catch(error){
+    toast(error.message);
+  }
+}
+
+/* ---------- NOTIFICATIONS ---------- */
+
+async function loadNotifications(){
+  const data=await api("myNotifications");
+  currentData.notifications=data;
+
+  const rows=getRows(data,["notifications","items","records"]);
+
+  render("Notifications",
+    "Notifications for the currently authenticated account.",
+    `<div class="card">
+      ${rows.length?simpleTable(rows):jsonPanel(data)}
+    </div>`);
+}
+
+/* ---------- ANALYTICS ---------- */
+
+async function loadAnalytics(){
+  const results=await Promise.allSettled([
+    api("adminDashboard"),
+    api("commandOverview")
+  ]);
+
+  const dashboard=results[0].status==="fulfilled"?results[0].value:null;
+  const overview=results[1].status==="fulfilled"?results[1].value:null;
+
+  render("Analytics",
+    "Available organisational statistics from the backend.",
+    `<div class="two-col">
+      <div class="card">
+        <div class="panel-title">Administrative dashboard data</div>
+        ${dashboard?jsonPanel(dashboard):`<div class="empty">No dashboard data returned.</div>`}
+      </div>
+      <div class="card">
+        <div class="panel-title">Command overview data</div>
+        ${overview?jsonPanel(overview):`<div class="empty">No overview data returned.</div>`}
+      </div>
+    </div>`);
+}
+
+/* ---------- HEALTH ---------- */
+
+async function loadHealth(){
+  const results=await Promise.allSettled([
+    healthCheck(),
+    api("commandSystemHealth")
+  ]);
+
+  const publicHealth=results[0].status==="fulfilled"?results[0].value:null;
+  const systemHealth=results[1].status==="fulfilled"?results[1].value:null;
+
+  render("System Health",
+    "Backend health information and connection status.",
+    `<div class="two-col">
+      <div class="card">
+        <div class="panel-title">Apps Script health response</div>
+        ${publicHealth?jsonPanel(publicHealth):`<div class="empty">Health request unavailable.</div>`}
+      </div>
+      <div class="card">
+        <div class="panel-title">Command system health</div>
+        ${systemHealth?jsonPanel(systemHealth):`<div class="empty">Command system health unavailable.</div>`}
+      </div>
+    </div>`);
+}
+
+/* ---------- AUDIT ---------- */
+
+async function loadAudit(){
+  const data=await api("adminAudit");
+  currentData.audit=data;
+
+  const rows=getRows(data,["audit","logs","items","records"]);
+
+  render("Audit Log",
+    "Administrative activity records supplied by the backend.",
+    `<div class="card">
+      ${rows.length?simpleTable(rows):jsonPanel(data)}
+    </div>`);
+}
+
+/* ---------- SETTINGS ---------- */
+
+async function loadSettings(){
+  const data=await api("commandGetSettings");
+  currentData.settings=data;
+
+  render("System Settings",
+    "Settings returned by the HERSPHERE backend.",
+    `<div class="notice warning">
+      Settings are displayed here. Editing is not enabled until the exact commandUpdateSetting field requirements are confirmed. This prevents accidental changes to your live system.
+    </div>
+    ${jsonPanel(data)}`);
+}
+
+/* ---------- MODULE CARDS ---------- */
+
+function renderModuleCards(id){
+  const modules=moduleInfo[id] || [];
+
+  const cards=modules.map(item=>`
+    <div class="module-card">
+      <div class="symbol">${esc(item[0])}</div>
+      <h3>${esc(item[1])}</h3>
+      <p>${esc(item[2])}</p>
+    </div>`).join("");
+
+  return `<div class="module-grid">${cards}</div>`;
+}
+
+/* ---------- PAGE ROUTING ---------- */
 
 const originalShowPage=showPage;
-showPage=function(id){
- if(moduleInfo[id]){
-  renderModules(id);
-  document.getElementById("page-modules").classList.remove("hidden");
-  document.querySelectorAll(".page").forEach(p=>{
-   if(p.id!=="page-modules") p.classList.add("hidden");
-  });
-  document.querySelectorAll(".nav").forEach(b=>b.classList.remove("active"));
-  const nav=document.querySelector('.nav[data-page="'+id+'"]');
-  if(nav) nav.classList.add("active");
-  document.getElementById("pageTitle").textContent=pages[id][0];
-  document.getElementById("pageSubtitle").textContent=pages[id][1];
-  closeMenu();
-  return;
- }
- originalShowPage(id);
+
+showPage=async function(id){
+  if(!currentUser) return;
+
+  if(moduleInfo[id]){
+    currentPage=id;
+    document.querySelectorAll(".nav").forEach(button=>{
+      button.classList.toggle("active",button.dataset.page===id);
+    });
+
+    closeMenu();
+
+    const page=pages[id];
+    render(page[0],page[1],
+      renderModuleCards(id)+
+      `<div class="card" style="margin-top:18px">
+        <div class="panel-title">Live operational information</div>
+        <div class="placeholder">
+          <div class="large-icon">◈</div>
+          <strong>Loading backend records</strong>
+          <span>Use the section's live data connection where supported.</span>
+        </div>
+      </div>`);
+
+    try{
+      switch(id){
+        case "threats": await loadThreats(); break;
+        case "assets": await loadAssets(); break;
+        case "executive": await loadExecutive(); break;
+        case "observatory": await loadObservatory(); break;
+        case "users": await loadUsers(); break;
+        case "staff": await loadStaff(); break;
+        case "reports": await loadReports(); break;
+        case "opportunities": await loadOpportunities(); break;
+        case "community": await loadCommunity(); break;
+        case "announcements": await loadAnnouncements(); break;
+        case "notifications": await loadNotifications(); break;
+        case "analytics": await loadAnalytics(); break;
+        case "health": await loadHealth(); break;
+        case "audit": await loadAudit(); break;
+        case "settings": await loadSettings(); break;
+      }
+    }catch(error){
+      render(page[0],page[1],
+        `<div class="notice error">${esc(error.message)}</div>
+        ${renderModuleCards(id)}`);
+    }
+    return;
+  }
+
+  await originalShowPage(id);
 };
 
-document.getElementById("avatar").addEventListener("click",()=>{
- showPage("superadmin");
-});
+/* ---------- STARTUP ---------- */
 
-function backendConfigured(){
- return API_URL.startsWith("https://script.google.com/") &&
- !API_URL.includes("PASTE_YOUR");
+async function start(){
+  await healthCheck();
+
+  if(!token){
+    $("loginScreen").classList.remove("hidden");
+    return;
+  }
+
+  try{
+    await verifyCurrentUser();
+  }catch(error){
+    token="";
+    currentUser=null;
+    sessionStorage.removeItem(SESSION_KEY);
+    $("loginScreen").classList.remove("hidden");
+    setLoginMessage("Please sign in again. "+error.message);
+  }
 }
 
-if(backendConfigured()){
- document.getElementById("connectionStatus").textContent="● URL CONFIGURED";
- document.getElementById("connectionStatus").style.color="var(--yellow)";
-}else{
- document.getElementById("connectionStatus").textContent="● NOT CONNECTED";
-}
+start();
 </script>
-
 </body>
 </html>
