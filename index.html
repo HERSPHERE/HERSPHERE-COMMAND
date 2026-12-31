@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#07110f">
+<meta name="description" content="HERSPHERE secure administration command centre">
 <title>HERSPHERE COMMAND | Administration</title>
 
 <style>
@@ -27,7 +28,6 @@ body{
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
-
 .topbar{
   height:62px;display:flex;align-items:center;
   justify-content:space-between;padding:0 22px;
@@ -35,11 +35,11 @@ button{cursor:pointer}
   position:sticky;top:0;z-index:20;
 }
 .brand{display:flex;align-items:center;gap:11px;font-weight:bold}
-.logo{
-  width:34px;height:34px;border-radius:9px;
+.logo,.login-logo{
   display:grid;place-items:center;background:#164c3b;
-  color:#54efb4;font-size:20px;
+  color:#54efb4;font-weight:bold;
 }
+.logo{width:34px;height:34px;border-radius:9px;font-size:20px}
 .brand small{
   display:block;color:var(--muted);
   font-size:9px;letter-spacing:2px;
@@ -97,6 +97,7 @@ h1{font-size:27px;margin:8px 0}
 }
 .btn.primary{background:#087c5b;border-color:#087c5b}
 .btn.danger{background:#652b35;border-color:#8b3b48}
+.btn.warning{background:#59421d;border-color:#82612a}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .notice{
   padding:16px;border-radius:10px;background:#102a37;
@@ -108,6 +109,9 @@ h1{font-size:27px;margin:8px 0}
 }
 .notice.error{
   background:#351c24;border-color:#70313e;color:#ffc0c7;
+}
+.notice.success{
+  background:#123d31;border-color:#236c50;color:#a9f3d3;
 }
 .grid{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
@@ -205,9 +209,7 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 .login-card h1{font-size:24px}
 .login-logo{
   width:48px;height:48px;border-radius:12px;
-  display:grid;place-items:center;background:#164c3b;
-  color:#54efb4;font-size:24px;font-weight:bold;
-  margin-bottom:18px;
+  font-size:24px;margin-bottom:18px;
 }
 .login-card input{
   width:100%;padding:12px;border-radius:7px;
@@ -222,6 +224,9 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
   color:#eafff5;padding:13px 17px;border-radius:9px;
   max-width:340px;font-size:12px;box-shadow:0 5px 25px #0008;
 }
+.case-detail{margin-top:15px}
+.case-detail pre{max-height:400px;overflow:auto}
+.action-row{display:flex;gap:7px;flex-wrap:wrap}
 @media(max-width:1050px){
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
@@ -252,7 +257,6 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 
 <body>
 
-<!-- AUTHENTICATION -->
 <section id="loginScreen">
   <div class="login-card">
     <div class="login-logo">H</div>
@@ -261,7 +265,7 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 
     <div id="emailStep">
       <label class="field">
-        Administrator email
+        Administrator or staff email
         <input type="email" id="adminEmail"
           placeholder="Enter your registered email"
           autocomplete="email">
@@ -297,10 +301,7 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 <header class="topbar">
   <div class="brand">
     <div class="logo">H</div>
-    <div>
-      HERSPHERE
-      <small>COMMAND CENTRE</small>
-    </div>
+    <div>HERSPHERE<small>COMMAND CENTRE · V5.2</small></div>
   </div>
   <div class="top-actions">
     <span class="status" id="connectionStatus">● CHECKING</span>
@@ -377,21 +378,22 @@ footer{color:#68798c;font-size:11px;padding:28px 0 10px}
 "use strict";
 
 /* =========================================================
-   HERSPHERE COMMAND CENTRE
-   Compatible with HERSPHERE Code.gs v4.0.0
-   Existing Apps Script backend and existing database.
+   HERSPHERE COMMAND CENTRE V5.2
+   Backend: Google Apps Script
+   Database: Google Sheets
+   Authentication: Email verification code
    ========================================================= */
 
 const API_URL =
-"https://script.google.com/macros/s/AKfycbzxs5mMb5nEZtSBv8-NJD4C29SOXoCI07uyX66S4rgQ84OqL5zinGKEfoeXPQXBcoLrrg/exec";
+"https://script.google.com/macros/s/AKfycbzr2-H6qQXqCP2bjEvcHeJFJol94tnX2fhVe74m7j-03ZJoo99Mc3x71mnY3PRgYRwU/exec";
 
-const SESSION_KEY = "HERSPHERE_COMMAND_SESSION_V4";
+const SESSION_KEY = "HERSPHERE_COMMAND_SESSION_V5";
 
 let token = sessionStorage.getItem(SESSION_KEY) || "";
 let currentUser = null;
 let currentPage = "dashboard";
 let currentData = {};
-let busy = false;
+let currentSafeSpaceCase = null;
 
 const roleNames = {
   super_admin:"Super Administrator",
@@ -413,79 +415,18 @@ const pages = {
  observatory:["System Observatory","Backend and infrastructure observation"],
  users:["User Management","Member accounts and access administration"],
  staff:["Staff & Administrators","Invitations, departments and staff permissions"],
- reports:["Reports & Cases","Reports, review queues and case limitations"],
- opportunities:["Opportunities","Scholarships, grants and internships"],
+ reports:["Reports & Cases","Private SafeSpace reports and review queues"],
+ opportunities:["Opportunities","Scholarships, grants, employment and internships"],
  community:["Community Posts","Community content and moderation"],
  announcements:["Announcements","Official organisational communications"],
  notifications:["Notifications","Organisational notifications"],
  analytics:["Analytics","Organisational performance and statistics"],
  health:["System Health","Website, backend and database health"],
  audit:["Audit Log","Administrative actions and accountability"],
- settings:["System Settings","Global system configuration"]
+ settings:["Settings","Global system configuration"]
 };
 
-const moduleInfo = {
- threats:[
-  ["⚠","Security events","View recorded backend security information."],
-  ["⌁","System security","Review security information supplied by the backend."]
- ],
- assets:[
-  ["▣","Asset records","View organisational asset information."],
-  ["▤","Infrastructure","Review available infrastructure records."]
- ],
- executive:[
-  ["▥","Executive information","View executive intelligence from the backend."],
-  ["◈","Organisational overview","Review organisational overview information."]
- ],
- observatory:[
-  ["⌁","Backend monitoring","Check Apps Script system health."],
-  ["▣","Database status","Review backend database health information."],
-  ["◷","System activity","Review recorded system activity."]
- ],
- users:[
-  ["♙","Member directory","View registered user accounts."],
-  ["✓","Account status","Review user account status and role."]
- ],
- staff:[
-  ["✉","Invite staff","Invite authorised staff members."],
-  ["♟","Staff directory","View registered staff and roles."]
- ],
- reports:[
-  ["⚑","Review queue","View items returned by the administrative queue."],
-  ["◷","Case management","A dedicated private case-management API is not available in v4.0.0."]
- ],
- opportunities:[
-  ["◇","Opportunity review","View opportunity records returned by the review queue."],
-  ["▤","Opportunity management","Review available moderation information."]
- ],
- community:[
-  ["▤","Community posts","View community-related queue records."],
-  ["⚑","Content reports","Review reported content where returned by the backend."]
- ],
- announcements:[
-  ["◉","Publish announcement","Publish an official organisational announcement."],
-  ["▤","Review queue","View available announcement queue records."]
- ],
- notifications:[
-  ["♧","My notifications","View notifications for your signed-in account."]
- ],
- analytics:[
-  ["▥","Dashboard statistics","View administrative dashboard information."],
-  ["▥","Command overview","View command overview information."]
- ],
- health:[
-  ["✚","Backend health","View Apps Script health information."],
-  ["▣","System health","View command system health information."]
- ],
- audit:[
-  ["◷","Administrative activity","View recorded administrative audit information."]
- ],
- settings:[
-  ["⚙","System settings","View settings returned by the backend."]
- ]
-};
-
-/* ---------- COMMON HELPERS ---------- */
+/* ---------- GENERAL HELPERS ---------- */
 
 function $(id){return document.getElementById(id)}
 
@@ -527,6 +468,14 @@ function isStaffRole(){
   ].includes(currentUser.role);
 }
 
+function hasPermission(permission){
+  if(isSuperAdmin()) return true;
+  const permissions=currentUser?.permissions;
+  if(Array.isArray(permissions)) return permissions.includes(permission);
+  if(permissions && typeof permissions==="object") return permissions[permission]===true;
+  return false;
+}
+
 function display(value){
   if(value===null || value===undefined || value==="") return "—";
   if(typeof value==="object") return esc(JSON.stringify(value));
@@ -547,20 +496,15 @@ function jsonPanel(data){
 }
 
 function tableHTML(rows,columns){
-  if(!rows.length){
-    return `<div class="empty">No records were returned by the backend.</div>`;
-  }
-
+  if(!rows.length) return `<div class="empty">No records were returned.</div>`;
   return `<div class="table-wrap"><table>
     <thead><tr>${columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead>
-    <tbody>
-      ${rows.map(row=>`<tr>
-        ${columns.map(c=>{
-          const value=c.get?c.get(row):row[c.key];
-          return `<td>${display(value)}</td>`;
-        }).join("")}
-      </tr>`).join("")}
-    </tbody>
+    <tbody>${rows.map(row=>`<tr>
+      ${columns.map(c=>{
+        const value=c.get?c.get(row):row[c.key];
+        return `<td>${display(value)}</td>`;
+      }).join("")}
+    </tr>`).join("")}</tbody>
   </table></div>`;
 }
 
@@ -585,11 +529,30 @@ function render(title,subtitle,html){
 }
 
 function setNotice(message,type="normal"){
-  $("connectionNotice").className="notice"+(type==="warning"?" warning":type==="error"?" error":"");
+  $("connectionNotice").className="notice"+(type==="warning"?" warning":type==="error"?" error":type==="success"?" success":"");
   $("connectionNotice").innerHTML=message;
 }
 
-/* ---------- BACKEND REQUEST ---------- */
+function statusTag(status){
+  const s=String(status||"unknown").toLowerCase();
+  let cls="tag";
+  if(["approved","published","resolved","active"].includes(s)) cls+=" green";
+  else if(["pending","in_review"].includes(s)) cls+=" yellow";
+  else if(["rejected","suspended","closed"].includes(s)) cls+=" red";
+  return `<span class="${cls}">${esc(s.replace(/_/g," "))}</span>`;
+}
+
+function closeMenu(){
+  $("sidebar").classList.remove("open");
+  $("overlay").classList.remove("show");
+}
+
+function toggleMenu(){
+  $("sidebar").classList.toggle("open");
+  $("overlay").classList.toggle("show");
+}
+
+/* ---------- API CONNECTION ---------- */
 
 async function api(action,fields={}){
   const payload={action,...fields};
@@ -597,22 +560,16 @@ async function api(action,fields={}){
 
   const response=await fetch(API_URL,{
     method:"POST",
-    headers:{
-      "Content-Type":"text/plain;charset=utf-8"
-    },
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(payload)
   });
 
-  if(!response.ok){
-    throw new Error("Backend HTTP error: "+response.status);
-  }
+  if(!response.ok) throw new Error("Backend HTTP error: "+response.status);
 
   const result=await response.json();
-
   if(!result || result.ok!==true){
     throw new Error(result?.error || "The backend rejected the request.");
   }
-
   return result.data ?? {};
 }
 
@@ -621,7 +578,6 @@ async function healthCheck(){
     const response=await fetch(API_URL+"?action=health");
     if(!response.ok) throw new Error("Health request failed");
     const result=await response.json();
-
     showConnection("● BACKEND RESPONDING","var(--green)");
     return result;
   }catch(error){
@@ -630,11 +586,10 @@ async function healthCheck(){
   }
 }
 
-/* ---------- LOGIN AND AUTHENTICATION ---------- */
+/* ---------- AUTHENTICATION ---------- */
 
 async function sendLoginCode(){
   const email=$("adminEmail").value.trim().toLowerCase();
-
   if(!email || !email.includes("@")){
     setLoginMessage("Please enter a valid email address.");
     return;
@@ -645,7 +600,6 @@ async function sendLoginCode(){
 
   try{
     await api("requestLoginCode",{email});
-
     $("emailStep").classList.add("hidden");
     $("codeStep").classList.remove("hidden");
     setLoginMessage("Verification code requested. Check your email.");
@@ -677,14 +631,10 @@ async function verifyLogin(){
 
   try{
     const data=await api("verifyLoginCode",{email,code});
-
-    if(!data.token){
-      throw new Error("The backend did not return a session token.");
-    }
+    if(!data.token) throw new Error("The backend did not return a session token.");
 
     token=data.token;
     sessionStorage.setItem(SESSION_KEY,token);
-
     await verifyCurrentUser();
   }catch(error){
     setLoginMessage(error.message);
@@ -714,16 +664,12 @@ async function verifyCurrentUser(){
   $("avatar").textContent=(currentUser.name || currentUser.email).charAt(0).toUpperCase();
 
   showConnection("● AUTHENTICATED","var(--green)");
-  setNotice("<strong>Command Centre connected.</strong><br>Your account has been authenticated by the HERSPHERE backend.");
-
+  setNotice("<strong>Command Centre connected.</strong><br>Your account has been authenticated by the HERSPHERE backend.","success");
   await showPage("dashboard");
 }
 
 async function logout(){
-  try{
-    await api("logout");
-  }catch(error){}
-
+  try{await api("logout")}catch(error){}
   token="";
   currentUser=null;
   sessionStorage.removeItem(SESSION_KEY);
@@ -732,21 +678,14 @@ async function logout(){
 
 /* ---------- NAVIGATION ---------- */
 
-function closeMenu(){
-  $("sidebar").classList.remove("open");
-  $("overlay").classList.remove("show");
-}
-
-function toggleMenu(){
-  $("sidebar").classList.toggle("open");
-  $("overlay").classList.toggle("show");
-}
-
 async function showPage(id){
   if(!currentUser){
     toast("Please sign in first.");
     return;
   }
+
+  const page=pages[id];
+  if(!page) return;
 
   currentPage=id;
   document.querySelectorAll(".nav").forEach(button=>{
@@ -754,10 +693,6 @@ async function showPage(id){
   });
 
   closeMenu();
-
-  const page=pages[id];
-  if(!page) return;
-
   render(page[0],page[1],`<div class="card placeholder">Loading backend information...</div>`);
 
   try{
@@ -796,67 +731,60 @@ async function refreshCurrentPage(){
 async function loadDashboard(){
   const results=await Promise.allSettled([
     api("adminDashboard"),
-    api("commandOverview")
+    api("commandOverview"),
+    api("adminQueue")
   ]);
 
   const admin=results[0].status==="fulfilled"?results[0].value:null;
   const command=results[1].status==="fulfilled"?results[1].value:null;
+  const queue=results[2].status==="fulfilled"?results[2].value:null;
 
-  currentData.dashboard={admin,command};
-
+  currentData.dashboard={admin,command,queue};
   const d=admin || command || {};
-  const cards=[];
+  const queueItems=getRows(queue,["items","queue","records"]);
 
-  function addMetric(label,possibleKeys){
-    for(const key of possibleKeys){
-      if(d[key]!==undefined && (typeof d[key]==="number" || typeof d[key]==="string")){
-        cards.push(metric(label,d[key],"Live backend value"));
-        return;
-      }
+  function metricValue(keys){
+    for(const key of keys){
+      if(d[key]!==undefined && ["number","string"].includes(typeof d[key])) return d[key];
     }
+    return "—";
   }
 
-  addMetric("Registered Users",["totalUsers","users","userCount","total_users"]);
-  addMetric("Open Reports",["openReports","pendingReports","reports","open_reports"]);
-  addMetric("Opportunities",["totalOpportunities","opportunities","opportunityCount"]);
-  addMetric("Community Posts",["totalPosts","posts","postCount"]);
-
-  if(!cards.length){
-    cards.push(metric("Dashboard response","Received","Backend returned dashboard information"));
-    cards.push(metric("Command response",command?"Received":"Unavailable","Command overview"));
-    cards.push(metric("User data","Not extracted","Check response fields below"));
-    cards.push(metric("Live metrics","Pending","No metric field identified"));
-  }
+  const safeCount=queue?.safeSpacePendingCount ?? "—";
 
   render("Dashboard Overview",
     "Live organisational information returned by your backend.",
-    `<div class="grid">${cards.join("")}</div>
+    `<div class="grid">
+      ${metric("Registered Users",metricValue(["totalUsers","users","userCount","total_users"]),"Backend user records")}
+      ${metric("Pending Review",queueItems.length,"Items in your review queue")}
+      ${metric("Opportunities",metricValue(["totalOpportunities","opportunities","opportunityCount"]),"Backend opportunity records")}
+      ${metric("SafeSpace Pending",safeCount,"Private cases awaiting review")}
+    </div>
     <div class="two-col">
       <div class="card">
         <div class="panel-title">Administrative Dashboard</div>
-        ${admin?jsonPanel(admin):`<div class="empty">adminDashboard did not return data.</div>`}
+        ${admin?`<pre>${esc(JSON.stringify(admin,null,2))}</pre>`:`<div class="empty">Dashboard information unavailable.</div>`}
       </div>
       <div class="card">
         <div class="panel-title">Command Overview</div>
-        ${command?jsonPanel(command):`<div class="empty">commandOverview did not return data.</div>`}
+        ${command?`<pre>${esc(JSON.stringify(command,null,2))}</pre>`:`<div class="empty">Command overview unavailable.</div>`}
       </div>
     </div>`);
 }
 
-/* ---------- SECURITY ---------- */
+/* ---------- THREAT INTELLIGENCE ---------- */
 
 async function loadThreats(){
   const data=await api("commandSecurity");
   currentData.threats=data;
-
   const rows=getRows(data,["events","securityEvents","items","records","logs"]);
 
   render("Threat Intelligence",
     "Recorded security information supplied by the backend.",
     `<div class="notice warning">
-      This section displays backend security records. It is not an independent live intrusion-detection service.
+      This page displays backend security records. It is not an independent live intrusion-detection service.
     </div>
-    ${rows.length?`<div class="card">${simpleTable(rows)}</div>`:jsonPanel(data)}`);
+    <div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
 }
 
 /* ---------- ASSETS ---------- */
@@ -865,10 +793,8 @@ async function loadAssets(){
   const data=await api("commandAssets");
   currentData.assets=data;
   const rows=getRows(data,["assets","items","records"]);
-
-  render("Asset Matrix",
-    "Organisational asset information supplied by the backend.",
-    rows.length?`<div class="card">${simpleTable(rows)}</div>`:jsonPanel(data));
+  render("Asset Matrix","Organisational asset information supplied by the backend.",
+    `<div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
 }
 
 /* ---------- EXECUTIVE ---------- */
@@ -876,10 +802,8 @@ async function loadAssets(){
 async function loadExecutive(){
   const data=await api("commandExecutive");
   currentData.executive=data;
-
-  render("Executive Intelligence",
-    "Executive information returned by the backend.",
-    jsonPanel(data));
+  render("Executive Intelligence","Executive information returned by the backend.",
+    `<div class="card"><pre>${esc(JSON.stringify(data,null,2))}</pre></div>`);
 }
 
 /* ---------- OBSERVATORY ---------- */
@@ -889,22 +813,17 @@ async function loadObservatory(){
     api("commandSystemHealth"),
     api("commandActivity")
   ]);
-
   const health=results[0].status==="fulfilled"?results[0].value:null;
   const activity=results[1].status==="fulfilled"?results[1].value:null;
-
   currentData.observatory={health,activity};
 
-  render("System Observatory",
-    "Backend monitoring and recorded system activity.",
+  render("System Observatory","Backend monitoring and recorded system activity.",
     `<div class="two-col">
-      <div class="card">
-        <div class="panel-title">System health information</div>
-        ${health?jsonPanel(health):`<div class="empty">Health information unavailable.</div>`}
+      <div class="card"><div class="panel-title">System health</div>
+        ${health?`<pre>${esc(JSON.stringify(health,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
       </div>
-      <div class="card">
-        <div class="panel-title">System activity</div>
-        ${activity?jsonPanel(activity):`<div class="empty">Activity information unavailable.</div>`}
+      <div class="card"><div class="panel-title">System activity</div>
+        ${activity?`<pre>${esc(JSON.stringify(activity,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
       </div>
     </div>`);
 }
@@ -914,11 +833,9 @@ async function loadObservatory(){
 async function loadUsers(){
   const data=await api("adminUsers");
   currentData.users=data;
-
   const rows=getRows(data,["users","items","records"]);
 
-  render("User Management",
-    "Registered accounts returned by the administrative backend.",
+  render("User Management","Registered accounts returned by the administrative backend.",
     `<div class="card">
       ${rows.length?tableHTML(rows,[
         {label:"Name",get:r=>r.name},
@@ -926,10 +843,7 @@ async function loadUsers(){
         {label:"Role",get:r=>r.role},
         {label:"Status",get:r=>r.status},
         {label:"Account ID",get:r=>r.id || r.userId}
-      ]):jsonPanel(data)}
-    </div>
-    <div class="notice warning" style="margin-top:15px">
-      Account status changes are not enabled here until the exact v4.0.0 adminChangeUserStatus request fields are confirmed.
+      ]):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}
     </div>`);
 }
 
@@ -940,38 +854,32 @@ async function loadStaff(){
   currentData.staff=data;
   const rows=getRows(data,["staff","users","items","records","members"]);
 
-  let inviteForm="";
+  const inviteForm=isSuperAdmin()?`
+    <div class="card" style="margin-bottom:17px">
+      <div class="panel-title">Invite a staff member</div>
+      <div class="form-grid">
+        <label class="field">Full name
+          <input id="inviteName" placeholder="Staff member name">
+        </label>
+        <label class="field">Email address
+          <input id="inviteEmail" type="email" placeholder="staff@example.com">
+        </label>
+        <label class="field wide">Staff role
+          <select id="inviteRole">
+            <option value="executive_admin">Executive Admin</option>
+            <option value="scholarship_officer">Scholarship Officer</option>
+            <option value="internship_officer">Internship Officer</option>
+            <option value="safespace_officer">SafeSpace Officer</option>
+            <option value="community_moderator">Community Moderator</option>
+            <option value="finance_officer">Finance Officer</option>
+          </select>
+        </label>
+      </div>
+      <button class="btn primary" onclick="inviteStaff()">Send staff invitation</button>
+    </div>`:
+    `<div class="notice warning">Only the Super Admin can invite staff members.</div>`;
 
-  if(isSuperAdmin()){
-    inviteForm=`
-      <div class="card" style="margin-bottom:17px">
-        <div class="panel-title">Invite a staff member</div>
-        <div class="form-grid">
-          <label class="field">Full name
-            <input id="inviteName" placeholder="Staff member name">
-          </label>
-          <label class="field">Email address
-            <input id="inviteEmail" type="email" placeholder="staff@example.com">
-          </label>
-          <label class="field wide">Staff role
-            <select id="inviteRole">
-              <option value="executive_admin">Executive Admin</option>
-              <option value="scholarship_officer">Scholarship Officer</option>
-              <option value="internship_officer">Internship Officer</option>
-              <option value="safespace_officer">SafeSpace Officer</option>
-              <option value="community_moderator">Community Moderator</option>
-              <option value="finance_officer">Finance Officer</option>
-            </select>
-          </label>
-        </div>
-        <button class="btn primary" onclick="inviteStaff()">Send staff invitation</button>
-      </div>`;
-  }else{
-    inviteForm=`<div class="notice warning">Only the Super Admin can invite staff members.</div>`;
-  }
-
-  render("Staff & Administrators",
-    "Staff records and authorised staff invitations.",
+  render("Staff & Administrators","Staff records and authorised staff invitations.",
     `${inviteForm}
     <div class="card">
       <div class="panel-title">Staff directory</div>
@@ -980,51 +888,146 @@ async function loadStaff(){
         {label:"Email",get:r=>r.email},
         {label:"Role",get:r=>r.role},
         {label:"Status",get:r=>r.status}
-      ]):jsonPanel(data)}
+      ]):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}
     </div>`);
 }
 
 async function inviteStaff(){
-  if(!isSuperAdmin()){
-    toast("Only the Super Admin can invite staff.");
-    return;
-  }
-
+  if(!isSuperAdmin()){toast("Only the Super Admin can invite staff.");return;}
   const name=$("inviteName").value.trim();
   const email=$("inviteEmail").value.trim().toLowerCase();
   const role=$("inviteRole").value;
 
   if(!name || !email || !email.includes("@")){
-    toast("Enter a valid name and email address.");
-    return;
+    toast("Enter a valid name and email address.");return;
   }
 
   try{
     const data=await api("commandInviteStaff",{name,email,role});
     toast(data.message || "Staff invitation request completed.");
     await loadStaff();
+  }catch(error){toast(error.message);}
+}
+
+/* ---------- REPORTS AND SAFESPACE ---------- */
+
+async function loadReports(){
+  const results=await Promise.allSettled([
+    api("adminQueue"),
+    hasPermission("safespace.review")?api("getSafeSpaceCases") : Promise.resolve(null)
+  ]);
+
+  const queue=results[0].status==="fulfilled"?results[0].value:null;
+  const safe=results[1].status==="fulfilled"?results[1].value:null;
+  currentData.reports={queue,safe};
+
+  const items=getRows(queue,["items","queue","records"]);
+  const cases=getRows(safe,["cases","items"]);
+
+  let html=`
+    <div class="notice">
+      The general review queue and private SafeSpace case system are kept separate. Private SafeSpace case details are only requested when your account has the required permission.
+    </div>
+    <div class="card">
+      <div class="panel-title">General review queue</div>
+      ${items.length?tableHTML(items,[
+        {label:"Type",get:r=>r.type},
+        {label:"Name / Title",get:r=>r.name || r.title},
+        {label:"Description",get:r=>r.description},
+        {label:"Status",get:r=>r.status || "pending"},
+        {label:"Record ID",get:r=>r.id}
+      ]):`<div class="empty">No general review items returned.</div>`}
+    </div>`;
+
+  if(hasPermission("safespace.review")){
+    html+=`
+      <div class="card" style="margin-top:18px">
+        <div class="panel-title">Private SafeSpace cases</div>
+        <div class="notice warning">
+          Confidential information. Only authorised SafeSpace reviewers should open these records.
+        </div>
+        ${cases.length?tableHTML(cases,[
+          {label:"Case ID",get:r=>r.id},
+          {label:"Subject",get:r=>r.reason},
+          {label:"Status",get:r=>statusTag(r.status)},
+          {label:"Submitted",get:r=>r.createdAt},
+          {label:"Action",get:r=>`<button class="btn primary" onclick="openSafeSpaceCase('${esc(r.id)}')">Open case</button>`}
+        ]):`<div class="empty">No pending or available SafeSpace cases returned.</div>`}
+        <button class="btn" onclick="loadReports()">Refresh cases</button>
+        <div id="safeCaseDetail" class="case-detail"></div>
+      </div>`;
+  }else{
+    html+=`<div class="notice warning" style="margin-top:18px">
+      Your account does not have the SafeSpace review permission. Private case details are not available.
+    </div>`;
+  }
+
+  render("Reports & Cases","General review queue and private SafeSpace case management.",html);
+}
+
+async function openSafeSpaceCase(caseId){
+  if(!hasPermission("safespace.review")){
+    toast("You are not authorised to open SafeSpace cases.");return;
+  }
+
+  const container=$("safeCaseDetail");
+  if(container) container.innerHTML=`<div class="empty">Loading private case...</div>`;
+
+  try{
+    const data=await api("getSafeSpaceCase",{caseId});
+    const item=data.case;
+    if(!item) throw new Error("Case details were not returned.");
+
+    currentSafeSpaceCase=item;
+
+    $("safeCaseDetail").innerHTML=`
+      <div class="card">
+        <div class="panel-title">Private case details</div>
+        <p><strong>Case ID:</strong> ${esc(item.id)}</p>
+        <p><strong>Subject:</strong> ${esc(item.reason)}</p>
+        <p><strong>Details:</strong></p>
+        <pre>${esc(item.details)}</pre>
+        <hr style="border-color:var(--border)">
+        <p><strong>Reporter:</strong> ${esc(item.reporter?.name || "Not supplied")}</p>
+        <p><strong>Reporter email:</strong> ${esc(item.reporter?.email || "Not supplied")}</p>
+        <p><strong>Contact preference:</strong> ${esc(item.reporter?.contactPreference || "none")}</p>
+        <p><strong>Submitted:</strong> ${esc(item.createdAt || "")}</p>
+        <label class="field">Case status
+          <select id="safeCaseStatus">
+            ${["pending","in_review","resolved","rejected"].map(s=>
+              `<option value="${s}" ${item.status===s?"selected":""}>${s.replace(/_/g," ")}</option>`
+            ).join("")}
+          </select>
+        </label>
+        <label class="field">Resolution / reviewer notes
+          <textarea id="safeCaseResolution">${esc(item.resolution || "")}</textarea>
+        </label>
+        <button class="btn primary" onclick="saveSafeSpaceCase()">Save case update</button>
+      </div>`;
   }catch(error){
-    toast(error.message);
+    if(container) container.innerHTML=`<div class="notice error">${esc(error.message)}</div>`;
   }
 }
 
-/* ---------- REPORTS AND REVIEW QUEUE ---------- */
+async function saveSafeSpaceCase(){
+  if(!currentSafeSpaceCase || !hasPermission("safespace.review")){
+    toast("No authorised case is selected.");return;
+  }
 
-async function loadReports(){
-  const data=await api("adminQueue");
-  currentData.reports=data;
+  const status=$("safeCaseStatus").value;
+  const resolution=$("safeCaseResolution").value.trim();
 
-  const rows=getRows(data,["items","queue","reports","records"]);
+  if(!confirm("Save this SafeSpace case update?")) return;
 
-  render("Reports & Cases",
-    "Administrative review queue and available report records.",
-    `<div class="notice warning">
-      Code.gs v4.0.0 provides an administrative review queue, but does not provide a dedicated private SafeSpace case-intake and case-management API. This page will not claim that private cases are being managed here.
-    </div>
-    <div class="card">
-      <div class="panel-title">Administrative review queue</div>
-      ${rows.length?simpleTable(rows):jsonPanel(data)}
-    </div>`);
+  try{
+    await api("updateSafeSpaceCase",{
+      caseId:currentSafeSpaceCase.id,
+      status,
+      resolution
+    });
+    toast("SafeSpace case updated.");
+    await loadReports();
+  }catch(error){toast(error.message);}
 }
 
 /* ---------- OPPORTUNITIES ---------- */
@@ -1032,100 +1035,136 @@ async function loadReports(){
 async function loadOpportunities(){
   const data=await api("adminQueue");
   currentData.opportunities=data;
-
-  const rows=getRows(data,["opportunities","items","queue","records"]);
+  const all=getRows(data,["items","queue","records"]);
+  const rows=all.filter(x=>x.type==="opportunity");
 
   render("Opportunities",
-    "Opportunity items returned by the administrative review queue.",
+    "Pending opportunity submissions and attached files.",
     `<div class="notice">
-      Opportunity review data is taken from the existing adminQueue endpoint. The exact reviewItem action parameters must be matched before approve/reject buttons are enabled.
+      Pending opportunities are shown only to staff authorised to review their category. Attachments remain private until an opportunity is approved.
     </div>
-    <div class="card">${rows.length?simpleTable(rows):jsonPanel(data)}</div>`);
+    <div class="card">
+      <div class="panel-title">Opportunity review queue</div>
+      ${rows.length?tableHTML(rows,[
+        {label:"Title",get:r=>r.title},
+        {label:"Category",get:r=>r.category},
+        {label:"Deadline",get:r=>r.deadline},
+        {label:"Description",get:r=>r.description},
+        {label:"Flyer",get:r=>r.flyerAvailable?`<button class="btn" onclick="openReviewAttachment('${esc(r.id)}','flyer')">View flyer</button>`:"Not attached"},
+        {label:"Document",get:r=>r.documentAvailable?`<button class="btn" onclick="openReviewAttachment('${esc(r.id)}','document')">View document</button>`:"Not attached"},
+        {label:"ID",get:r=>r.id}
+      ]):`<div class="empty">No pending opportunities available to your account.</div>`}
+    </div>
+    <div class="notice warning" style="margin-top:15px">
+      Approval and rejection controls are not displayed because the precise reviewItem request fields must match your deployed backend. This avoids sending an incorrect approval command.
+    </div>`);
 }
 
-/* ---------- COMMUNITY ---------- */
+async function openReviewAttachment(opportunityId,kind){
+  try{
+    const data=await api("getReviewAttachment",{opportunityId,kind});
+    if(!data.base64) throw new Error("The backend did not return the attachment.");
+
+    const binary=atob(data.base64);
+    const bytes=new Uint8Array(binary.length);
+    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
+
+    const blob=new Blob([bytes],{type:data.mimeType || "application/octet-stream"});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");
+    a.href=url;
+    a.download=data.name || "opportunity-attachment";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),30000);
+    toast("Attachment retrieved securely.");
+  }catch(error){toast(error.message);}
+}
+
+/* ---------- COMMUNITY MODERATION ---------- */
 
 async function loadCommunity(){
-  const data=await api("adminQueue");
-  currentData.community=data;
+  if(!hasPermission("community.review")){
+    render("Community Posts","Community moderation",
+      `<div class="notice warning">Your account does not have permission to access the moderation feed.</div>`);
+    return;
+  }
 
-  const rows=getRows(data,["posts","community","items","queue","records"]);
+  const data=await api("listModerationFeed");
+  currentData.community=data;
+  const rows=getRows(data,["items","posts","feed","records"]);
 
   render("Community Posts",
-    "Community records returned by the administrative review queue.",
+    "Community content available to authorised moderators.",
     `<div class="notice">
-      Community moderation records are displayed when they are returned by the backend queue.
+      This feed is restricted to staff with the community.review permission.
     </div>
-    <div class="card">${rows.length?simpleTable(rows):jsonPanel(data)}</div>`);
+    <div class="card">
+      ${rows.length?tableHTML(rows,[
+        {label:"Member",get:r=>r.name},
+        {label:"Post",get:r=>r.text},
+        {label:"Status",get:r=>statusTag(r.status)},
+        {label:"Date",get:r=>r.createdAt},
+        {label:"Post ID",get:r=>r.id}
+      ]):`<div class="empty">No community posts returned.</div>`}
+    </div>`);
 }
 
 /* ---------- ANNOUNCEMENTS ---------- */
 
 async function loadAnnouncements(){
-  const results=await Promise.allSettled([
-    api("adminQueue"),
-    api("listAnnouncements")
-  ]);
+  const data=await api("listAnnouncements");
+  currentData.announcements=data;
+  const rows=getRows(data,["announcements","items","records"]);
 
-  const queue=results[0].status==="fulfilled"?results[0].value:null;
-  const published=results[1].status==="fulfilled"?results[1].value:null;
+  const form=isSuperAdmin()?`
+    <div class="card" style="margin-bottom:17px">
+      <div class="panel-title">Publish official announcement</div>
+      <label class="field">Announcement title
+        <input id="announcementTitle" placeholder="Enter announcement title">
+      </label>
+      <label class="field">Announcement message
+        <textarea id="announcementMessage" placeholder="Write the announcement"></textarea>
+      </label>
+      <label class="field">Announcement category
+        <select id="announcementCategory">
+          <option value="general">General / Public</option>
+          <option value="safespace">SafeSpace / Restricted</option>
+          <option value="finance">Finance / Restricted</option>
+        </select>
+      </label>
+      <button class="btn primary" onclick="publishAnnouncement()">Publish announcement</button>
+    </div>`:
+    `<div class="notice warning">Only the Super Admin can publish announcements through this interface.</div>`;
 
-  currentData.announcements={queue,published};
-
-  let form="";
-
-  if(isSuperAdmin()){
-    form=`
-      <div class="card" style="margin-bottom:17px">
-        <div class="panel-title">Publish official announcement</div>
-        <label class="field">Announcement title
-          <input id="announcementTitle" placeholder="Enter announcement title">
-        </label>
-        <label class="field">Announcement message
-          <textarea id="announcementMessage" placeholder="Write the official announcement"></textarea>
-        </label>
-        <button class="btn primary" onclick="publishAnnouncement()">Publish announcement</button>
-      </div>`;
-  }else{
-    form=`<div class="notice warning">Only the Super Admin can publish announcements through this interface.</div>`;
-  }
-
-  const publishedRows=getRows(published,["announcements","items","records"]);
-
-  render("Announcements",
-    "Official HERSPHERE communications.",
+  render("Announcements","Official HERSPHERE communications.",
     `${form}
     <div class="card">
-      <div class="panel-title">Published announcements</div>
-      ${publishedRows.length?tableHTML(publishedRows,[
+      <div class="panel-title">Announcements visible to your account</div>
+      ${rows.length?tableHTML(rows,[
         {label:"Title",get:r=>r.title},
         {label:"Message",get:r=>r.message},
+        {label:"Category",get:r=>r.category},
         {label:"Date",get:r=>r.createdAt}
-      ]):published?jsonPanel(published):`<div class="empty">Published announcements unavailable.</div>`}
+      ]):`<div class="empty">No announcements available.</div>`}
     </div>`);
 }
 
 async function publishAnnouncement(){
-  if(!isSuperAdmin()){
-    toast("Only the Super Admin can publish announcements.");
-    return;
-  }
+  if(!isSuperAdmin()){toast("Only the Super Admin can publish announcements.");return;}
 
   const title=$("announcementTitle").value.trim();
   const message=$("announcementMessage").value.trim();
+  const category=$("announcementCategory").value;
 
-  if(!title || !message){
-    toast("Enter an announcement title and message.");
-    return;
-  }
+  if(!title || !message){toast("Enter an announcement title and message.");return;}
 
   try{
-    const data=await api("adminPublishAnnouncement",{title,message});
-    toast(data.message || "Announcement submitted.");
+    const data=await api("adminPublishAnnouncement",{title,message,category});
+    toast(data.message || "Announcement request completed.");
     await loadAnnouncements();
-  }catch(error){
-    toast(error.message);
-  }
+  }catch(error){toast(error.message);}
 }
 
 /* ---------- NOTIFICATIONS ---------- */
@@ -1133,14 +1172,10 @@ async function publishAnnouncement(){
 async function loadNotifications(){
   const data=await api("myNotifications");
   currentData.notifications=data;
-
   const rows=getRows(data,["notifications","items","records"]);
 
-  render("Notifications",
-    "Notifications for the currently authenticated account.",
-    `<div class="card">
-      ${rows.length?simpleTable(rows):jsonPanel(data)}
-    </div>`);
+  render("Notifications","Notifications for the currently authenticated account.",
+    `<div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
 }
 
 /* ---------- ANALYTICS ---------- */
@@ -1150,62 +1185,50 @@ async function loadAnalytics(){
     api("adminDashboard"),
     api("commandOverview")
   ]);
-
   const dashboard=results[0].status==="fulfilled"?results[0].value:null;
   const overview=results[1].status==="fulfilled"?results[1].value:null;
 
-  render("Analytics",
-    "Available organisational statistics from the backend.",
+  render("Analytics","Available organisational statistics from the backend.",
     `<div class="two-col">
-      <div class="card">
-        <div class="panel-title">Administrative dashboard data</div>
-        ${dashboard?jsonPanel(dashboard):`<div class="empty">No dashboard data returned.</div>`}
+      <div class="card"><div class="panel-title">Administrative dashboard</div>
+        ${dashboard?`<pre>${esc(JSON.stringify(dashboard,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
       </div>
-      <div class="card">
-        <div class="panel-title">Command overview data</div>
-        ${overview?jsonPanel(overview):`<div class="empty">No overview data returned.</div>`}
+      <div class="card"><div class="panel-title">Command overview</div>
+        ${overview?`<pre>${esc(JSON.stringify(overview,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
       </div>
     </div>`);
 }
 
-/* ---------- HEALTH ---------- */
+/* ---------- SYSTEM HEALTH ---------- */
 
 async function loadHealth(){
   const results=await Promise.allSettled([
     healthCheck(),
     api("commandSystemHealth")
   ]);
-
   const publicHealth=results[0].status==="fulfilled"?results[0].value:null;
   const systemHealth=results[1].status==="fulfilled"?results[1].value:null;
 
-  render("System Health",
-    "Backend health information and connection status.",
+  render("System Health","Backend health information and connection status.",
     `<div class="two-col">
-      <div class="card">
-        <div class="panel-title">Apps Script health response</div>
-        ${publicHealth?jsonPanel(publicHealth):`<div class="empty">Health request unavailable.</div>`}
+      <div class="card"><div class="panel-title">Apps Script health response</div>
+        ${publicHealth?`<pre>${esc(JSON.stringify(publicHealth,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
       </div>
-      <div class="card">
-        <div class="panel-title">Command system health</div>
-        ${systemHealth?jsonPanel(systemHealth):`<div class="empty">Command system health unavailable.</div>`}
+      <div class="card"><div class="panel-title">Command system health</div>
+        ${systemHealth?`<pre>${esc(JSON.stringify(systemHealth,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
       </div>
     </div>`);
 }
 
-/* ---------- AUDIT ---------- */
+/* ---------- AUDIT LOG ---------- */
 
 async function loadAudit(){
   const data=await api("adminAudit");
   currentData.audit=data;
-
   const rows=getRows(data,["audit","logs","items","records"]);
 
-  render("Audit Log",
-    "Administrative activity records supplied by the backend.",
-    `<div class="card">
-      ${rows.length?simpleTable(rows):jsonPanel(data)}
-    </div>`);
+  render("Audit Log","Administrative activity records supplied by the backend.",
+    `<div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
 }
 
 /* ---------- SETTINGS ---------- */
@@ -1214,84 +1237,12 @@ async function loadSettings(){
   const data=await api("commandGetSettings");
   currentData.settings=data;
 
-  render("System Settings",
-    "Settings returned by the HERSPHERE backend.",
+  render("Settings","Settings returned by the HERSPHERE backend.",
     `<div class="notice warning">
-      Settings are displayed here. Editing is not enabled until the exact commandUpdateSetting field requirements are confirmed. This prevents accidental changes to your live system.
+      Settings are displayed here. Editing is not enabled until the exact backend setting-update requirements are confirmed.
     </div>
-    ${jsonPanel(data)}`);
+    <div class="card"><pre>${esc(JSON.stringify(data,null,2))}</pre></div>`);
 }
-
-/* ---------- MODULE CARDS ---------- */
-
-function renderModuleCards(id){
-  const modules=moduleInfo[id] || [];
-
-  const cards=modules.map(item=>`
-    <div class="module-card">
-      <div class="symbol">${esc(item[0])}</div>
-      <h3>${esc(item[1])}</h3>
-      <p>${esc(item[2])}</p>
-    </div>`).join("");
-
-  return `<div class="module-grid">${cards}</div>`;
-}
-
-/* ---------- PAGE ROUTING ---------- */
-
-const originalShowPage=showPage;
-
-showPage=async function(id){
-  if(!currentUser) return;
-
-  if(moduleInfo[id]){
-    currentPage=id;
-    document.querySelectorAll(".nav").forEach(button=>{
-      button.classList.toggle("active",button.dataset.page===id);
-    });
-
-    closeMenu();
-
-    const page=pages[id];
-    render(page[0],page[1],
-      renderModuleCards(id)+
-      `<div class="card" style="margin-top:18px">
-        <div class="panel-title">Live operational information</div>
-        <div class="placeholder">
-          <div class="large-icon">◈</div>
-          <strong>Loading backend records</strong>
-          <span>Use the section's live data connection where supported.</span>
-        </div>
-      </div>`);
-
-    try{
-      switch(id){
-        case "threats": await loadThreats(); break;
-        case "assets": await loadAssets(); break;
-        case "executive": await loadExecutive(); break;
-        case "observatory": await loadObservatory(); break;
-        case "users": await loadUsers(); break;
-        case "staff": await loadStaff(); break;
-        case "reports": await loadReports(); break;
-        case "opportunities": await loadOpportunities(); break;
-        case "community": await loadCommunity(); break;
-        case "announcements": await loadAnnouncements(); break;
-        case "notifications": await loadNotifications(); break;
-        case "analytics": await loadAnalytics(); break;
-        case "health": await loadHealth(); break;
-        case "audit": await loadAudit(); break;
-        case "settings": await loadSettings(); break;
-      }
-    }catch(error){
-      render(page[0],page[1],
-        `<div class="notice error">${esc(error.message)}</div>
-        ${renderModuleCards(id)}`);
-    }
-    return;
-  }
-
-  await originalShowPage(id);
-};
 
 /* ---------- STARTUP ---------- */
 
