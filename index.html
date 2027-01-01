@@ -2,1270 +2,918 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#07110f">
-<meta name="description" content="HERSPHERE secure administration command centre">
-<title>HERSPHERE COMMAND | Administration</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#071b18">
+<title>HERSPHERE SL | Command Centre</title>
 
 <style>
 :root{
-  --bg:#080d12;
-  --panel:#111a25;
-  --panel2:#152231;
-  --border:#263548;
-  --text:#eef4f5;
-  --muted:#91a0b2;
-  --green:#24d49a;
-  --blue:#42a5ff;
-  --red:#f06470;
-  --yellow:#eab957;
+ --bg:#07110f;--panel:#101d19;--panel2:#172923;
+ --green:#1c8c65;--green2:#35c58c;--text:#edf7f1;
+ --muted:#9aafa4;--border:#263d33;--red:#e45e65;
+ --yellow:#e4b84f;--blue:#6ba8ed;
 }
 *{box-sizing:border-box}
-body{
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);
+ font-family:Arial,Helvetica,sans-serif}
 button,input,select,textarea{font:inherit}
 button{cursor:pointer}
+a{color:var(--green2)}
+.app{display:flex;min-height:100vh}
+.sidebar{width:270px;background:#0b1713;border-right:1px solid var(--border);
+ padding:20px 13px;position:fixed;top:0;bottom:0;overflow-y:auto;z-index:10}
+.brand{display:flex;align-items:center;gap:12px;padding:5px 8px 22px}
+.logo{width:43px;height:43px;border-radius:12px;background:var(--green);
+ display:grid;place-items:center;font-weight:bold;font-size:22px}
+.brand h2{font-size:17px;margin:0}
+.brand small{color:var(--muted)}
+.nav-label{font-size:10px;letter-spacing:1.5px;color:#789087;
+ padding:17px 10px 7px;font-weight:bold}
+.nav button{width:100%;border:0;background:none;color:#b9c9c0;
+ text-align:left;padding:11px 12px;border-radius:8px;margin:2px 0;
+ font-size:13px}
+.nav button:hover,.nav button.active{background:#173b2d;color:#fff}
+.nav button.active{border-left:3px solid var(--green2)}
+.main{margin-left:270px;width:calc(100% - 270px);padding:24px 30px}
+.topbar{display:flex;justify-content:space-between;align-items:center;
+ gap:15px;margin-bottom:25px}
+.topbar h1{font-size:23px;margin:0}
+.topbar p{font-size:12px;color:var(--muted);margin:5px 0}
+.userbox{display:flex;align-items:center;gap:10px}
+.avatar{width:36px;height:36px;border-radius:50%;background:#245640;
+ display:grid;place-items:center;font-weight:bold}
+.content{max-width:1450px;margin:auto}
+.page-title{font-size:25px;margin:0 0 7px}
+.subtitle{color:var(--muted);font-size:13px;margin:0 0 22px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{background:var(--panel);border:1px solid var(--border);
+ border-radius:13px;padding:18px;margin-bottom:16px;min-width:0}
+.card h3{font-size:15px;margin:0 0 15px}
+.stat{font-size:28px;font-weight:bold;margin:8px 0}
+.muted{color:var(--muted);font-size:12px}
+.stat-card{border-top:3px solid var(--green)}
+.stat-card small{color:var(--muted)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}
+.field.full{grid-column:1/-1}
+label{font-size:12px;color:#b7c9bf}
+input,select,textarea{width:100%;background:#091510;color:white;
+ border:1px solid var(--border);border-radius:8px;padding:11px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--green2)}
+textarea{min-height:100px;resize:vertical}
+.btn{border:0;background:var(--green);color:white;border-radius:8px;
+ padding:10px 14px;font-size:12px;font-weight:bold}
+.btn:hover{background:#249e72}
+.btn.secondary{background:#263c32}
+.btn.danger{background:#713139}
+.btn.warning{background:#806327}
+.btn.small{padding:7px 9px;margin:2px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{padding:12px 10px;border-bottom:1px solid var(--border);
+ text-align:left;vertical-align:top}
+th{color:#9bb5a7;font-weight:bold;background:#14241d}
+td{color:#d9e8df}
+.status{display:inline-block;padding:4px 8px;border-radius:20px;
+ font-size:10px;background:#263d31;color:#a9e9c7}
+.status.pending{background:#493b1b;color:#f2d27c}
+.status.rejected,.status.suspended{background:#48252b;color:#ff9da3}
+.status.published,.status.active,.status.approved{background:#164331;color:#8be0ae}
+.empty{padding:25px;text-align:center;color:var(--muted);font-size:13px}
+.notice{padding:12px;border-radius:8px;background:#172d23;
+ border:1px solid #28553d;color:#b9e8ce;font-size:12px;margin-bottom:14px}
+.error{background:#3c2023;border-color:#713139;color:#ffc1c4}
 .hidden{display:none!important}
-.topbar{
-  height:62px;display:flex;align-items:center;
-  justify-content:space-between;padding:0 22px;
-  background:#090f15;border-bottom:1px solid var(--border);
-  position:sticky;top:0;z-index:20;
-}
-.brand{display:flex;align-items:center;gap:11px;font-weight:bold}
-.logo,.login-logo{
-  display:grid;place-items:center;background:#164c3b;
-  color:#54efb4;font-weight:bold;
-}
-.logo{width:34px;height:34px;border-radius:9px;font-size:20px}
-.brand small{
-  display:block;color:var(--muted);
-  font-size:9px;letter-spacing:2px;
-}
-.top-actions{display:flex;align-items:center;gap:12px}
-.status{font-size:11px;color:var(--yellow)}
-.avatar{
-  width:35px;height:35px;border-radius:50%;
-  display:grid;place-items:center;background:#194b75;
-  color:white;font-weight:bold;
-}
-.layout{display:flex;min-height:calc(100vh - 62px)}
-.sidebar{
-  width:250px;flex-shrink:0;background:#0b1119;
-  border-right:1px solid var(--border);
-  padding:18px 12px;position:sticky;top:62px;
-  height:calc(100vh - 62px);overflow:auto;
-}
-.group-title{
-  color:#718196;font-size:10px;letter-spacing:2px;
-  padding:13px 12px 7px;text-transform:uppercase;
-}
-.nav{
-  width:100%;display:flex;align-items:center;gap:12px;
-  text-align:left;border:0;background:transparent;
-  color:#aab7c7;padding:12px;border-radius:8px;
-  margin:2px 0;font-size:13px;
-}
-.nav:hover,.nav.active{background:#142c43;color:#fff}
-.nav.active{border-left:3px solid var(--green)}
-.nav .ico{width:20px;text-align:center;font-size:17px}
-.side-bottom{
-  margin:20px 8px 0;padding:14px 4px;
-  border-top:1px solid var(--border);
-  font-size:11px;color:var(--muted);
-}
-.online{color:var(--green);font-weight:bold}
-main{flex:1;min-width:0;padding:26px}
-.mobile-menu{
-  display:none;border:1px solid var(--border);
-  background:var(--panel);color:white;
-  border-radius:9px;padding:9px 12px;font-size:19px;
-}
-.heading{
-  display:flex;justify-content:space-between;
-  align-items:center;gap:15px;margin-bottom:22px;
-}
-.eyebrow{color:#45cdb0;letter-spacing:3px;font-size:11px}
-h1{font-size:27px;margin:8px 0}
-.subtitle{color:var(--muted);font-size:13px}
-.actions{display:flex;gap:9px;flex-wrap:wrap}
-.btn{
-  border:1px solid var(--border);background:var(--panel2);
-  color:white;padding:10px 14px;border-radius:7px;font-size:12px;
-}
-.btn.primary{background:#087c5b;border-color:#087c5b}
-.btn.danger{background:#652b35;border-color:#8b3b48}
-.btn.warning{background:#59421d;border-color:#82612a}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.notice{
-  padding:16px;border-radius:10px;background:#102a37;
-  border:1px solid #24516b;color:#b8d9e9;
-  margin-bottom:20px;font-size:13px;line-height:1.6;
-}
-.notice.warning{
-  background:#332a17;border-color:#675020;color:#f3d38e;
-}
-.notice.error{
-  background:#351c24;border-color:#70313e;color:#ffc0c7;
-}
-.notice.success{
-  background:#123d31;border-color:#236c50;color:#a9f3d3;
-}
-.grid{
-  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:13px;margin-bottom:23px;
-}
-.card{
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:11px;padding:17px;min-width:0;
-}
-.metric-label{color:var(--muted);font-size:12px}
-.metric-value{font-size:27px;font-weight:bold;margin:15px 0 9px}
-.metric-foot{color:var(--muted);font-size:11px}
-.section-title{font-size:17px;margin:24px 0 13px}
-.two-col{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
-.placeholder{
-  min-height:125px;display:flex;flex-direction:column;
-  justify-content:center;align-items:center;
-  text-align:center;color:var(--muted);gap:9px;
-}
-.placeholder strong{color:#c4d0dc;font-size:13px}
-.placeholder span{font-size:12px}
-.large-icon{font-size:27px;color:#4f9d9a}
-.list-row{
-  display:flex;justify-content:space-between;align-items:center;
-  gap:12px;padding:13px 0;border-bottom:1px solid var(--border);
-  font-size:12px;
-}
-.list-row:last-child{border:0}
-.tag{
-  padding:5px 8px;border-radius:5px;font-size:10px;
-  background:#253243;color:#b9c7d8;
-}
-.tag.green{background:#123d31;color:#55e5b0}
-.tag.yellow{background:#44351b;color:#f0c36d}
-.tag.red{background:#48252d;color:#ff8992}
-.module-grid{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:13px;
-}
-.module-card{
-  border:1px solid var(--border);background:var(--panel);
-  border-radius:10px;padding:17px;min-height:130px;
-}
-.module-card .symbol{font-size:23px;margin-bottom:12px}
-.module-card h3{font-size:14px;margin:0 0 7px}
-.module-card p{
-  font-size:11px;color:var(--muted);
-  line-height:1.5;margin:0;
-}
-.module-card button{
-  margin-top:13px;background:transparent;
-  color:var(--green);border:0;padding:0;font-size:11px;
-}
-.panel-title{font-size:15px;font-weight:bold;margin-bottom:14px}
-.field{display:block;margin:12px 0;color:var(--muted);font-size:12px}
-.field input,.field select,.field textarea{
-  width:100%;margin-top:7px;padding:12px;
-  border-radius:7px;border:1px solid var(--border);
-  background:#09121c;color:white;
-}
-.field textarea{min-height:100px;resize:vertical}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.form-grid .wide{grid-column:1/-1}
-.table-wrap{width:100%;overflow-x:auto}
-table{width:100%;border-collapse:collapse;font-size:12px}
-th,td{
-  padding:12px 10px;text-align:left;
-  border-bottom:1px solid var(--border);
-  vertical-align:top;overflow-wrap:anywhere;
-}
-th{color:var(--muted);font-weight:600}
-td{color:#e0eaf0}
-.empty{padding:25px;text-align:center;color:var(--muted);font-size:12px}
-pre{
-  white-space:pre-wrap;overflow-wrap:anywhere;
-  font-size:12px;color:#c9d9e6;line-height:1.6;
-}
-footer{color:#68798c;font-size:11px;padding:28px 0 10px}
-.overlay{
-  display:none;position:fixed;inset:0;
-  background:#0009;z-index:25;
-}
-.overlay.show{display:block}
-#loginScreen{
-  position:fixed;inset:0;z-index:100;
-  background:radial-gradient(circle at top,#173b35,#080d12 65%);
-  display:flex;align-items:center;justify-content:center;
-  padding:20px;
-}
-.login-card{
-  width:100%;max-width:440px;padding:30px;
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;box-shadow:0 20px 60px #0008;
-}
-.login-card h1{font-size:24px}
-.login-logo{
-  width:48px;height:48px;border-radius:12px;
-  font-size:24px;margin-bottom:18px;
-}
-.login-card input{
-  width:100%;padding:12px;border-radius:7px;
-  border:1px solid var(--border);
-  background:#09121c;color:white;margin-top:7px;
-}
-.login-card label{display:block;color:var(--muted);font-size:12px}
-.login-message{font-size:12px;margin-top:14px;color:var(--yellow)}
-#toast{
-  position:fixed;right:20px;bottom:20px;z-index:150;
-  background:#174b39;border:1px solid #287b5b;
-  color:#eafff5;padding:13px 17px;border-radius:9px;
-  max-width:340px;font-size:12px;box-shadow:0 5px 25px #0008;
-}
-.case-detail{margin-top:15px}
-.case-detail pre{max-height:400px;overflow:auto}
-.action-row{display:flex;gap:7px;flex-wrap:wrap}
-@media(max-width:1050px){
-  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .module-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-@media(max-width:700px){
-  .sidebar{
-    position:fixed;top:62px;bottom:0;left:-270px;
-    height:auto;z-index:30;transition:left .2s;width:255px;
-  }
-  .sidebar.open{left:0}
-  main{padding:20px 15px}
-  .mobile-menu{display:block}
-  .heading{align-items:flex-start}
-  .heading h1{font-size:23px}
-  .two-col{grid-template-columns:1fr}
-  .module-grid{grid-template-columns:1fr 1fr}
-  .topbar{padding:0 13px}
-  .form-grid{grid-template-columns:1fr}
-  .form-grid .wide{grid-column:auto}
-}
-@media(max-width:390px){
-  .module-grid{grid-template-columns:1fr}
-  .grid{gap:8px}
-  .card{padding:12px}
+.login-screen{min-height:100vh;display:grid;place-items:center;padding:20px}
+.login-card{width:min(420px,100%);background:var(--panel);
+ border:1px solid var(--border);border-radius:16px;padding:28px}
+.login-card h1{margin:0 0 8px;font-size:23px}
+.login-card p{color:var(--muted);font-size:13px;line-height:1.5}
+.mobile-menu{display:none}
+.section-heading{display:flex;justify-content:space-between;gap:12px;
+ align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.section-heading h3{margin:0}
+.lesson-item{padding:13px;background:#14241d;border:1px solid var(--border);
+ border-radius:9px;margin:8px 0}
+.lesson-item strong{font-size:13px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:1050px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:760px){
+ .sidebar{transform:translateX(-100%);transition:.2s;width:270px}
+ .sidebar.open{transform:translateX(0)}
+ .main{margin-left:0;width:100%;padding:17px}
+ .mobile-menu{display:inline-block}
+ .grid,.grid.two,.form-grid{grid-template-columns:1fr}
+ .topbar h1{font-size:18px}
 }
 </style>
 </head>
 
 <body>
 
-<section id="loginScreen">
-  <div class="login-card">
-    <div class="login-logo">H</div>
-    <h1>HERSPHERE COMMAND</h1>
-    <p class="subtitle">Secure organisational administration</p>
-
-    <div id="emailStep">
-      <label class="field">
-        Administrator or staff email
-        <input type="email" id="adminEmail"
-          placeholder="Enter your registered email"
-          autocomplete="email">
-      </label>
-      <button class="btn primary" id="sendCodeBtn"
-        style="width:100%" onclick="sendLoginCode()">
-        Send verification code
-      </button>
-    </div>
-
-    <div id="codeStep" class="hidden">
-      <label class="field">
-        Email verification code
-        <input type="text" id="adminCode"
-          placeholder="Enter the code sent to your email"
-          inputmode="numeric" autocomplete="one-time-code">
-      </label>
-      <button class="btn primary" id="verifyCodeBtn"
-        style="width:100%" onclick="verifyLogin()">
-        Verify and enter Command Centre
-      </button>
-      <button class="btn" style="width:100%;margin-top:9px"
-        onclick="backToEmail()">Use another email</button>
-    </div>
-
-    <div class="login-message" id="loginMessage"></div>
-    <p class="metric-foot" style="margin-top:22px">
-      Access is restricted to authorised HERSPHERE staff and administrators.
-    </p>
+<!-- LOGIN -->
+<div id="loginScreen" class="login-screen">
+ <div class="login-card">
+  <div class="brand" style="padding:0 0 20px">
+   <div class="logo">H</div>
+   <div><h2>HERSPHERE SL</h2><small>COMMAND CENTRE</small></div>
   </div>
-</section>
-
-<header class="topbar">
-  <div class="brand">
-    <div class="logo">H</div>
-    <div>HERSPHERE<small>COMMAND CENTRE · V5.2</small></div>
+  <h1>Administrator access</h1>
+  <p>Sign in using the email address registered with HERSPHERE.</p>
+  <div id="loginMessage"></div>
+  <div id="emailStep">
+   <div class="field">
+    <label>Email address</label>
+    <input id="loginEmail" type="email" placeholder="Enter your administrator email">
+   </div>
+   <button class="btn" style="width:100%" onclick="requestCode()">Send verification code</button>
   </div>
-  <div class="top-actions">
-    <span class="status" id="connectionStatus">● CHECKING</span>
-    <div class="avatar" id="avatar">H</div>
+  <div id="codeStep" class="hidden">
+   <div class="field">
+    <label>Verification code</label>
+    <input id="loginCode" inputmode="numeric" maxlength="8" placeholder="Enter email code">
+   </div>
+   <button class="btn" style="width:100%" onclick="verifyCode()">Verify and sign in</button>
+   <div class="actions">
+    <button class="btn secondary" onclick="backToEmail()">Change email</button>
+    <button class="btn secondary" onclick="requestCode()">Resend code</button>
+   </div>
   </div>
-</header>
-
-<div class="layout">
-  <div class="overlay" id="overlay" onclick="closeMenu()"></div>
-
-  <aside class="sidebar" id="sidebar">
-    <div class="group-title">Command operations</div>
-    <button class="nav active" data-page="dashboard" onclick="showPage('dashboard')"><span class="ico">⌂</span> Command Centre</button>
-    <button class="nav" data-page="threats" onclick="showPage('threats')"><span class="ico">⚠</span> Threat Intelligence</button>
-    <button class="nav" data-page="assets" onclick="showPage('assets')"><span class="ico">▣</span> Asset Matrix</button>
-    <button class="nav" data-page="executive" onclick="showPage('executive')"><span class="ico">▥</span> Executive Intelligence</button>
-    <button class="nav" data-page="observatory" onclick="showPage('observatory')"><span class="ico">⌁</span> System Observatory</button>
-
-    <div class="group-title">Organisation</div>
-    <button class="nav" data-page="users" onclick="showPage('users')"><span class="ico">♙</span> User Management</button>
-    <button class="nav" data-page="staff" onclick="showPage('staff')"><span class="ico">♟</span> Staff & Administrators</button>
-    <button class="nav" data-page="reports" onclick="showPage('reports')"><span class="ico">⚑</span> Reports & Cases</button>
-    <button class="nav" data-page="opportunities" onclick="showPage('opportunities')"><span class="ico">◇</span> Opportunities</button>
-    <button class="nav" data-page="community" onclick="showPage('community')"><span class="ico">▤</span> Community Posts</button>
-    <button class="nav" data-page="announcements" onclick="showPage('announcements')"><span class="ico">◉</span> Announcements</button>
-    <button class="nav" data-page="notifications" onclick="showPage('notifications')"><span class="ico">♧</span> Notifications</button>
-    <button class="nav" data-page="analytics" onclick="showPage('analytics')"><span class="ico">▥</span> Analytics</button>
-
-    <div class="group-title">Security & system</div>
-    <button class="nav" data-page="health" onclick="showPage('health')"><span class="ico">✚</span> System Health</button>
-    <button class="nav" data-page="audit" onclick="showPage('audit')"><span class="ico">◷</span> Audit Log</button>
-    <button class="nav" data-page="settings" onclick="showPage('settings')"><span class="ico">⚙</span> Settings</button>
-
-    <div class="side-bottom">
-      <div class="online">● COMMAND INTERFACE</div>
-      <p id="signedInName">Not signed in</p>
-      <p id="signedInRole">Authentication required</p>
-      <button class="btn" style="width:100%" onclick="logout()">Sign out</button>
-    </div>
-  </aside>
-
-  <main>
-    <div class="heading">
-      <div style="display:flex;align-items:center;gap:13px">
-        <button class="mobile-menu" onclick="toggleMenu()">☰</button>
-        <div>
-          <div class="eyebrow">HERSPHERE / CONTROL SYSTEM</div>
-          <h1 id="pageTitle">Dashboard Overview</h1>
-          <div class="subtitle" id="pageSubtitle">Organisation monitoring and administration</div>
-        </div>
-      </div>
-      <div class="actions">
-        <button class="btn" onclick="refreshCurrentPage()">↻ Refresh</button>
-      </div>
-    </div>
-
-    <div class="notice" id="connectionNotice">
-      Connecting to the authorised HERSPHERE backend.
-    </div>
-
-    <section id="pageContent">
-      <div class="card placeholder">Loading command information...</div>
-    </section>
-
-    <footer>
-      HERSPHERE COMMAND · Independent Administration Interface · Authorised access only
-    </footer>
-  </main>
+ </div>
 </div>
 
-<div id="toast" class="hidden"></div>
+<!-- APPLICATION -->
+<div id="app" class="app hidden">
+
+<aside class="sidebar" id="sidebar">
+ <div class="brand">
+  <div class="logo">H</div>
+  <div><h2>HERSPHERE SL</h2><small>COMMAND CENTRE</small></div>
+ </div>
+
+ <nav class="nav">
+  <div class="nav-label">MAIN</div>
+  <button class="active" data-page="dashboard">▦ Dashboard</button>
+  <button data-page="executive">◈ Executive Intelligence</button>
+  <button data-page="analytics">▥ Analytics</button>
+
+  <div class="nav-label">MANAGEMENT</div>
+  <button data-page="management">▣ Management Overview</button>
+  <button data-page="users">♙ User Management</button>
+  <button data-page="staff">♟ Staff & Administrators</button>
+  <button data-page="opportunities">✦ Opportunities & Flyers</button>
+  <button data-page="reports">⚑ Reports & SafeSpace</button>
+  <button data-page="organisations">◎ Organisations</button>
+
+  <div class="nav-label">13 PLATFORM FUNCTIONS</div>
+  <button data-page="courses">▤ 1. Courses & Course Builder</button>
+  <button data-page="learning">◷ 2. Enrolment & Progress</button>
+  <button data-page="streaks">♨ 3. Learning Streaks</button>
+  <button data-page="badges">★ 4. Badges & Rewards</button>
+  <button data-page="profiles">♙ 5. Personal Profiles</button>
+  <button data-page="cv">▧ 6. Digital CV</button>
+  <button data-page="skills">✧ 7. Skills & Achievements</button>
+  <button data-page="memberships">◇ 8. Membership Plans</button>
+  <button data-page="payments">＄ 9. Payments</button>
+  <button data-page="rooms">☷ 10. Community Rooms</button>
+  <button data-page="advocacy">⚑ 11. Advocacy Campaigns</button>
+  <button data-page="partners">⇄ 12. Partner Access</button>
+  <button data-page="notifications">♧ 13. Notifications</button>
+
+  <div class="nav-label">SYSTEM CONTROL</div>
+  <button data-page="announcements">▣ Announcements</button>
+  <button data-page="threats">◉ Threat Intelligence</button>
+  <button data-page="assets">▦ Asset Matrix</button>
+  <button data-page="observatory">⌁ System Observatory</button>
+  <button data-page="health">♥ System Health</button>
+  <button data-page="security">⬡ Security Centre</button>
+  <button data-page="audit">▤ Audit Log</button>
+  <button data-page="settings">⚙ Settings</button>
+ </nav>
+</aside>
+
+<main class="main">
+ <header class="topbar">
+  <div>
+   <button class="btn secondary mobile-menu" onclick="toggleMenu()">☰</button>
+   <h1>HERSPHERE Command Centre</h1>
+   <p>Organisation administration and platform management</p>
+  </div>
+  <div class="userbox">
+   <div class="avatar" id="userAvatar">H</div>
+   <div><strong id="userName">Administrator</strong><div class="muted" id="userRole">Administrator</div></div>
+   <button class="btn secondary" onclick="logout()">Sign out</button>
+  </div>
+ </header>
+
+ <div class="content" id="pageContent"></div>
+</main>
+</div>
 
 <script>
-"use strict";
-
 /* =========================================================
-   HERSPHERE COMMAND CENTRE V5.2
-   Backend: Google Apps Script
-   Database: Google Sheets
-   Authentication: Email verification code
+   HERSPHERE COMMAND CENTRE
+   GitHub Pages + Google Apps Script
    ========================================================= */
 
 const API_URL =
-"https://script.google.com/macros/s/AKfycbzr2-H6qQXqCP2bjEvcHeJFJol94tnX2fhVe74m7j-03ZJoo99Mc3x71mnY3PRgYRwU/exec";
+"https://script.google.com/macros/s/AKfycby6eRZpUEF5Dl66J0dGbP7spG2AK4UGqfZojvUS-Yxth9uRH32x0Wppfl56jfLCOFBxaw/exec";
 
-const SESSION_KEY = "HERSPHERE_COMMAND_SESSION_V5";
-
-let token = sessionStorage.getItem(SESSION_KEY) || "";
+const SESSION_KEY = "HERSPHERE_COMMAND_SESSION_V6";
+let sessionToken = localStorage.getItem(SESSION_KEY) || "";
 let currentUser = null;
 let currentPage = "dashboard";
-let currentData = {};
-let currentSafeSpaceCase = null;
+let cachedCourses = [];
+let cachedEnrollments = [];
 
-const roleNames = {
-  super_admin:"Super Administrator",
-  executive_admin:"Executive Administrator",
-  scholarship_officer:"Scholarship Officer",
-  internship_officer:"Internship Officer",
-  safespace_officer:"SafeSpace Officer",
-  community_moderator:"Community Moderator",
-  finance_officer:"Finance Officer",
-  member:"Member",
-  organization:"Organization"
-};
+const $ = id => document.getElementById(id);
 
-const pages = {
- dashboard:["Dashboard Overview","Organisation monitoring and administration"],
- threats:["Threat Intelligence","Security events and security monitoring"],
- assets:["Asset Matrix","Organisational assets and infrastructure"],
- executive:["Executive Intelligence","Strategic organisational reporting"],
- observatory:["System Observatory","Backend and infrastructure observation"],
- users:["User Management","Member accounts and access administration"],
- staff:["Staff & Administrators","Invitations, departments and staff permissions"],
- reports:["Reports & Cases","Private SafeSpace reports and review queues"],
- opportunities:["Opportunities","Scholarships, grants, employment and internships"],
- community:["Community Posts","Community content and moderation"],
- announcements:["Announcements","Official organisational communications"],
- notifications:["Notifications","Organisational notifications"],
- analytics:["Analytics","Organisational performance and statistics"],
- health:["System Health","Website, backend and database health"],
- audit:["Audit Log","Administrative actions and accountability"],
- settings:["Settings","Global system configuration"]
-};
+async function api(action, fields={}) {
+ const payload = {...fields, action};
+ if(sessionToken) payload.sessionToken = sessionToken;
 
-/* ---------- GENERAL HELPERS ---------- */
+ const response = await fetch(API_URL,{
+  method:"POST",
+  headers:{"Content-Type":"text/plain;charset=utf-8"},
+  body:JSON.stringify(payload)
+ });
 
-function $(id){return document.getElementById(id)}
+ const result = await response.json();
 
-function esc(value){
-  return String(value ?? "").replace(/[&<>"']/g,c=>({
-    "&":"&amp;","<":"&lt;",">":"&gt;",
-    '"':"&quot;","'":"&#39;"
-  })[c]);
+ if(result && result.success === false){
+  throw new Error(result.message || result.error || "Request failed");
+ }
+ return result;
 }
 
-function toast(message){
-  $("toast").textContent=message;
-  $("toast").classList.remove("hidden");
-  setTimeout(()=>$("toast").classList.add("hidden"),3500);
+function message(text,error=false){
+ return `<div class="notice ${error?"error":""}">${escapeHtml(text)}</div>`;
 }
-
-function setLoginMessage(message){
-  $("loginMessage").textContent=message;
+function escapeHtml(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function showConnection(message,color){
-  $("connectionStatus").textContent=message;
-  $("connectionStatus").style.color=color || "var(--yellow)";
+function val(id){return $(id)?.value?.trim() || ""}
+function statusTag(s){
+ const value=String(s||"unknown").toLowerCase();
+ return `<span class="status ${escapeHtml(value)}">${escapeHtml(value)}</span>`;
 }
-
-function isSuperAdmin(){
-  return currentUser && currentUser.role==="super_admin";
+function showLogin(text="",error=false){
+ $("loginMessage").innerHTML=text?message(text,error):"";
 }
+function toggleMenu(){$("sidebar").classList.toggle("open")}
 
-function isStaffRole(){
-  return currentUser && [
-    "super_admin",
-    "executive_admin",
-    "scholarship_officer",
-    "internship_officer",
-    "safespace_officer",
-    "community_moderator",
-    "finance_officer"
-  ].includes(currentUser.role);
+async function requestCode(){
+ const email=val("loginEmail");
+ if(!email){showLogin("Enter your email address.",true);return}
+ try{
+  showLogin("Sending verification code...");
+  await api("requestLoginCode",{email});
+  $("emailStep").classList.add("hidden");
+  $("codeStep").classList.remove("hidden");
+  showLogin("A verification code has been requested. Check your email.");
+ }catch(e){showLogin(e.message,true)}
 }
-
-function hasPermission(permission){
-  if(isSuperAdmin()) return true;
-  const permissions=currentUser?.permissions;
-  if(Array.isArray(permissions)) return permissions.includes(permission);
-  if(permissions && typeof permissions==="object") return permissions[permission]===true;
-  return false;
-}
-
-function display(value){
-  if(value===null || value===undefined || value==="") return "—";
-  if(typeof value==="object") return esc(JSON.stringify(value));
-  return esc(value);
-}
-
-function getRows(data,keys=[]){
-  if(Array.isArray(data)) return data;
-  if(!data || typeof data!=="object") return [];
-  for(const key of keys){
-    if(Array.isArray(data[key])) return data[key];
-  }
-  return [];
-}
-
-function jsonPanel(data){
-  return `<div class="card"><pre>${esc(JSON.stringify(data,null,2))}</pre></div>`;
-}
-
-function tableHTML(rows,columns){
-  if(!rows.length) return `<div class="empty">No records were returned.</div>`;
-  return `<div class="table-wrap"><table>
-    <thead><tr>${columns.map(c=>`<th>${esc(c.label)}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(row=>`<tr>
-      ${columns.map(c=>{
-        const value=c.get?c.get(row):row[c.key];
-        return `<td>${display(value)}</td>`;
-      }).join("")}
-    </tr>`).join("")}</tbody>
-  </table></div>`;
-}
-
-function simpleTable(rows){
-  if(!rows.length) return `<div class="empty">No records returned.</div>`;
-  const keys=Object.keys(rows[0]).slice(0,8);
-  return tableHTML(rows,keys.map(k=>({key:k,label:k})));
-}
-
-function metric(label,value,note){
-  return `<div class="card">
-    <div class="metric-label">${esc(label)}</div>
-    <div class="metric-value">${display(value)}</div>
-    <div class="metric-foot">${esc(note || "Backend information")}</div>
-  </div>`;
-}
-
-function render(title,subtitle,html){
-  $("pageTitle").textContent=title;
-  $("pageSubtitle").textContent=subtitle;
-  $("pageContent").innerHTML=html;
-}
-
-function setNotice(message,type="normal"){
-  $("connectionNotice").className="notice"+(type==="warning"?" warning":type==="error"?" error":type==="success"?" success":"");
-  $("connectionNotice").innerHTML=message;
-}
-
-function statusTag(status){
-  const s=String(status||"unknown").toLowerCase();
-  let cls="tag";
-  if(["approved","published","resolved","active"].includes(s)) cls+=" green";
-  else if(["pending","in_review"].includes(s)) cls+=" yellow";
-  else if(["rejected","suspended","closed"].includes(s)) cls+=" red";
-  return `<span class="${cls}">${esc(s.replace(/_/g," "))}</span>`;
-}
-
-function closeMenu(){
-  $("sidebar").classList.remove("open");
-  $("overlay").classList.remove("show");
-}
-
-function toggleMenu(){
-  $("sidebar").classList.toggle("open");
-  $("overlay").classList.toggle("show");
-}
-
-/* ---------- API CONNECTION ---------- */
-
-async function api(action,fields={}){
-  const payload={action,...fields};
-  if(token) payload.token=token;
-
-  const response=await fetch(API_URL,{
-    method:"POST",
-    headers:{"Content-Type":"text/plain;charset=utf-8"},
-    body:JSON.stringify(payload)
-  });
-
-  if(!response.ok) throw new Error("Backend HTTP error: "+response.status);
-
-  const result=await response.json();
-  if(!result || result.ok!==true){
-    throw new Error(result?.error || "The backend rejected the request.");
-  }
-  return result.data ?? {};
-}
-
-async function healthCheck(){
-  try{
-    const response=await fetch(API_URL+"?action=health");
-    if(!response.ok) throw new Error("Health request failed");
-    const result=await response.json();
-    showConnection("● BACKEND RESPONDING","var(--green)");
-    return result;
-  }catch(error){
-    showConnection("● CONNECTION ERROR","var(--red)");
-    return null;
-  }
-}
-
-/* ---------- AUTHENTICATION ---------- */
-
-async function sendLoginCode(){
-  const email=$("adminEmail").value.trim().toLowerCase();
-  if(!email || !email.includes("@")){
-    setLoginMessage("Please enter a valid email address.");
-    return;
-  }
-
-  $("sendCodeBtn").disabled=true;
-  setLoginMessage("Requesting verification code...");
-
-  try{
-    await api("requestLoginCode",{email});
-    $("emailStep").classList.add("hidden");
-    $("codeStep").classList.remove("hidden");
-    setLoginMessage("Verification code requested. Check your email.");
-  }catch(error){
-    setLoginMessage(error.message);
-  }finally{
-    $("sendCodeBtn").disabled=false;
-  }
-}
-
 function backToEmail(){
-  $("codeStep").classList.add("hidden");
-  $("emailStep").classList.remove("hidden");
-  $("adminCode").value="";
-  setLoginMessage("");
+ $("codeStep").classList.add("hidden");
+ $("emailStep").classList.remove("hidden");
+ showLogin("");
 }
-
-async function verifyLogin(){
-  const email=$("adminEmail").value.trim().toLowerCase();
-  const code=$("adminCode").value.trim();
-
-  if(!code){
-    setLoginMessage("Enter your verification code.");
-    return;
-  }
-
-  $("verifyCodeBtn").disabled=true;
-  setLoginMessage("Verifying account...");
-
-  try{
-    const data=await api("verifyLoginCode",{email,code});
-    if(!data.token) throw new Error("The backend did not return a session token.");
-
-    token=data.token;
-    sessionStorage.setItem(SESSION_KEY,token);
-    await verifyCurrentUser();
-  }catch(error){
-    setLoginMessage(error.message);
-  }finally{
-    $("verifyCodeBtn").disabled=false;
-  }
+async function verifyCode(){
+ const email=val("loginEmail"),code=val("loginCode");
+ if(!code){showLogin("Enter the verification code.",true);return}
+ try{
+  showLogin("Verifying...");
+  const r=await api("verifyLoginCode",{email,code});
+  sessionToken=r.sessionToken || r.token || r.data?.sessionToken || "";
+  if(!sessionToken) throw new Error("The server did not return a session token.");
+  localStorage.setItem(SESSION_KEY,sessionToken);
+  await startApp();
+ }catch(e){showLogin(e.message,true)}
 }
-
-async function verifyCurrentUser(){
-  const data=await api("me");
-  currentUser=data.user || data;
-
-  if(!currentUser || !currentUser.email){
-    throw new Error("Your account could not be verified.");
-  }
-
-  if(!isStaffRole()){
-    token="";
-    currentUser=null;
-    sessionStorage.removeItem(SESSION_KEY);
-    throw new Error("Your account does not have Command Centre access.");
-  }
-
+async function startApp(){
+ try{
+  const r=await api("me");
+  currentUser=r.user || r.data?.user || r;
+  if(!currentUser || currentUser.success===false) throw new Error("Session not valid.");
   $("loginScreen").classList.add("hidden");
-  $("signedInName").textContent=currentUser.name || currentUser.email;
-  $("signedInRole").textContent=roleNames[currentUser.role] || currentUser.role;
-  $("avatar").textContent=(currentUser.name || currentUser.email).charAt(0).toUpperCase();
-
-  showConnection("● AUTHENTICATED","var(--green)");
-  setNotice("<strong>Command Centre connected.</strong><br>Your account has been authenticated by the HERSPHERE backend.","success");
-  await showPage("dashboard");
+  $("app").classList.remove("hidden");
+  $("userName").textContent=currentUser.name || currentUser.fullName || currentUser.email || "Administrator";
+  $("userRole").textContent=currentUser.role || "Staff";
+  $("userAvatar").textContent=(currentUser.name || currentUser.email || "H").charAt(0).toUpperCase();
+  await navigate("dashboard");
+ }catch(e){
+  localStorage.removeItem(SESSION_KEY);sessionToken="";
+  $("app").classList.add("hidden");
+  $("loginScreen").classList.remove("hidden");
+  showLogin("Please sign in again. "+e.message,true);
+ }
 }
-
 async function logout(){
-  try{await api("logout")}catch(error){}
-  token="";
-  currentUser=null;
-  sessionStorage.removeItem(SESSION_KEY);
-  location.reload();
+ try{await api("logout")}catch(e){}
+ localStorage.removeItem(SESSION_KEY);
+ sessionToken="";currentUser=null;
+ location.reload();
 }
 
-/* ---------- NAVIGATION ---------- */
-
-async function showPage(id){
-  if(!currentUser){
-    toast("Please sign in first.");
-    return;
-  }
-
-  const page=pages[id];
-  if(!page) return;
-
-  currentPage=id;
-  document.querySelectorAll(".nav").forEach(button=>{
-    button.classList.toggle("active",button.dataset.page===id);
-  });
-
-  closeMenu();
-  render(page[0],page[1],`<div class="card placeholder">Loading backend information...</div>`);
-
-  try{
-    switch(id){
-      case "dashboard": await loadDashboard(); break;
-      case "threats": await loadThreats(); break;
-      case "assets": await loadAssets(); break;
-      case "executive": await loadExecutive(); break;
-      case "observatory": await loadObservatory(); break;
-      case "users": await loadUsers(); break;
-      case "staff": await loadStaff(); break;
-      case "reports": await loadReports(); break;
-      case "opportunities": await loadOpportunities(); break;
-      case "community": await loadCommunity(); break;
-      case "announcements": await loadAnnouncements(); break;
-      case "notifications": await loadNotifications(); break;
-      case "analytics": await loadAnalytics(); break;
-      case "health": await loadHealth(); break;
-      case "audit": await loadAudit(); break;
-      case "settings": await loadSettings(); break;
-    }
-  }catch(error){
-    render(page[0],page[1],
-      `<div class="notice error"><strong>Backend response error</strong><br>${esc(error.message)}</div>
-       <button class="btn" onclick="refreshCurrentPage()">Try again</button>`);
-  }
+/* Navigation */
+document.querySelectorAll(".nav button").forEach(button=>{
+ button.addEventListener("click",()=>navigate(button.dataset.page));
+});
+async function navigate(page){
+ currentPage=page;
+ document.querySelectorAll(".nav button").forEach(b=>
+  b.classList.toggle("active",b.dataset.page===page));
+ $("sidebar").classList.remove("open");
+ const titles={
+ dashboard:"Dashboard",executive:"Executive Intelligence",analytics:"Analytics",
+ management:"Management Overview",users:"User Management",staff:"Staff & Administrators",
+ opportunities:"Opportunities & Flyers",reports:"Reports & SafeSpace",
+ organisations:"Organisations",courses:"Courses & Course Builder",
+ learning:"Enrolment & Learning Progress",streaks:"Learning Streaks",
+ badges:"Badges & Rewards",profiles:"Personal Profiles",cv:"Digital CV",
+ skills:"Skills & Achievements",memberships:"Membership Plans",
+ payments:"Payments & Verification",rooms:"Community Rooms",
+ advocacy:"Advocacy Campaigns",partners:"Partner Access",
+ notifications:"Notification Preferences",announcements:"Announcements",
+ threats:"Threat Intelligence",assets:"Asset Matrix",observatory:"System Observatory",
+ health:"System Health",security:"Security Centre",audit:"Audit Log",settings:"Settings"
+ };
+ $("pageContent").innerHTML=`<h2 class="page-title">${titles[page]||page}</h2>
+ <p class="subtitle">HERSPHERE SL administration workspace</p><div id="pageBody"></div>`;
+ try{
+  const renderers={
+   dashboard:loadDashboard,executive:loadExecutive,analytics:loadAnalytics,
+   management:loadManagement,users:loadUsers,staff:loadStaff,
+   opportunities:loadOpportunities,reports:loadReports,organisations:loadOrganisations,
+   courses:loadCourses,learning:loadLearning,streaks:loadStreaks,badges:loadBadges,
+   profiles:loadProfiles,cv:loadCV,skills:loadSkills,memberships:loadMemberships,
+   payments:loadPayments,rooms:loadRooms,advocacy:loadAdvocacy,partners:loadPartners,
+   notifications:loadNotifications,announcements:loadAnnouncements,
+   threats:loadThreats,assets:loadAssets,observatory:loadObservatory,
+   health:loadHealth,security:loadSecurity,audit:loadAudit,settings:loadSettings
+  };
+  if(renderers[page]) await renderers[page]();
+  else $("pageBody").innerHTML=message("This section is not available.");
+ }catch(e){$("pageBody").innerHTML=message(e.message,true)}
+}
+function setBody(html){$("pageBody").innerHTML=html}
+function statCard(label,value,detail=""){
+ return `<div class="card stat-card"><small>${escapeHtml(label)}</small>
+ <div class="stat">${escapeHtml(value??0)}</div><div class="muted">${escapeHtml(detail)}</div></div>`;
+}
+function table(headers,rows){
+ return `<div class="table-wrap"><table><thead><tr>${headers.map(h=>`<th>${h}</th>`).join("")}</tr></thead>
+ <tbody>${rows.length?rows.join(""):`<tr><td colspan="${headers.length}" class="empty">No records available.</td></tr>`}</tbody></table></div>`;
+}
+function recordsFrom(r,...keys){
+ for(const k of keys) if(Array.isArray(r?.[k])) return r[k];
+ if(Array.isArray(r?.data)) return r.data;
+ if(Array.isArray(r)) return r;
+ return [];
+}
+function objRows(items,fields){
+ return items.map(item=>`<tr>${fields.map(f=>`<td>${escapeHtml(item?.[f]??"—")}</td>`).join("")}</tr>`);
+}
+async function safeCall(action,fields={}){
+ try{return await api(action,fields)}
+ catch(e){return {success:false,message:e.message}}
 }
 
-async function refreshCurrentPage(){
-  await healthCheck();
-  await showPage(currentPage);
-}
-
-/* ---------- DASHBOARD ---------- */
-
+/* DASHBOARD */
 async function loadDashboard(){
-  const results=await Promise.allSettled([
-    api("adminDashboard"),
-    api("commandOverview"),
-    api("adminQueue")
-  ]);
-
-  const admin=results[0].status==="fulfilled"?results[0].value:null;
-  const command=results[1].status==="fulfilled"?results[1].value:null;
-  const queue=results[2].status==="fulfilled"?results[2].value:null;
-
-  currentData.dashboard={admin,command,queue};
-  const d=admin || command || {};
-  const queueItems=getRows(queue,["items","queue","records"]);
-
-  function metricValue(keys){
-    for(const key of keys){
-      if(d[key]!==undefined && ["number","string"].includes(typeof d[key])) return d[key];
-    }
-    return "—";
-  }
-
-  const safeCount=queue?.safeSpacePendingCount ?? "—";
-
-  render("Dashboard Overview",
-    "Live organisational information returned by your backend.",
-    `<div class="grid">
-      ${metric("Registered Users",metricValue(["totalUsers","users","userCount","total_users"]),"Backend user records")}
-      ${metric("Pending Review",queueItems.length,"Items in your review queue")}
-      ${metric("Opportunities",metricValue(["totalOpportunities","opportunities","opportunityCount"]),"Backend opportunity records")}
-      ${metric("SafeSpace Pending",safeCount,"Private cases awaiting review")}
-    </div>
-    <div class="two-col">
-      <div class="card">
-        <div class="panel-title">Administrative Dashboard</div>
-        ${admin?`<pre>${esc(JSON.stringify(admin,null,2))}</pre>`:`<div class="empty">Dashboard information unavailable.</div>`}
-      </div>
-      <div class="card">
-        <div class="panel-title">Command Overview</div>
-        ${command?`<pre>${esc(JSON.stringify(command,null,2))}</pre>`:`<div class="empty">Command overview unavailable.</div>`}
-      </div>
-    </div>`);
+ const r=await api("commandOverview");
+ const d=r.overview||r.data||r;
+ setBody(`
+ <div class="grid">
+ ${statCard("Total users",d.totalUsers??d.users??0,"Registered platform users")}
+ ${statCard("Opportunities",d.totalOpportunities??d.opportunities??0,"Platform opportunities")}
+ ${statCard("Pending reviews",d.pendingReviews??d.pending??0,"Items awaiting review")}
+ ${statCard("Active staff",d.activeStaff??d.staff??0,"Staff and administrators")}
+ </div>
+ <div class="grid two">
+  <div class="card"><h3>Command Centre</h3>
+   <p class="muted">Manage HERSPHERE programmes, people, opportunities, learning and operations.</p>
+   <div class="actions"><button class="btn" onclick="navigate('management')">Open Management</button>
+   <button class="btn secondary" onclick="navigate('courses')">Open Course Builder</button></div>
+  </div>
+  <div class="card"><h3>System overview</h3>
+   <p class="muted">Monitor security, activity, assets and service health.</p>
+   <div class="actions"><button class="btn secondary" onclick="navigate('health')">System Health</button>
+   <button class="btn secondary" onclick="navigate('audit')">Audit Log</button></div>
+  </div>
+ </div>
+ `);
 }
 
-/* ---------- THREAT INTELLIGENCE ---------- */
-
-async function loadThreats(){
-  const data=await api("commandSecurity");
-  currentData.threats=data;
-  const rows=getRows(data,["events","securityEvents","items","records","logs"]);
-
-  render("Threat Intelligence",
-    "Recorded security information supplied by the backend.",
-    `<div class="notice warning">
-      This page displays backend security records. It is not an independent live intrusion-detection service.
-    </div>
-    <div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
+/* MANAGEMENT OVERVIEW */
+async function loadManagement(){
+ const r=await safeCall("commandOverview");
+ const d=r.overview||r.data||r;
+ setBody(`
+ <div class="grid">
+ ${statCard("Users",d.totalUsers??0)}
+ ${statCard("Opportunities",d.totalOpportunities??0)}
+ ${statCard("Pending reviews",d.pendingReviews??0)}
+ ${statCard("Staff",d.activeStaff??0)}
+ </div>
+ <div class="card"><h3>Management departments and operations</h3>
+ <p class="muted">Use the sections below to supervise HERSPHERE's operational areas.</p>
+ <div class="grid two">
+ ${managementLink("People and accounts","users")}
+ ${managementLink("Staff and administrators","staff")}
+ ${managementLink("Opportunities and programmes","opportunities")}
+ ${managementLink("Courses and education","courses")}
+ ${managementLink("Finance and memberships","payments")}
+ ${managementLink("Reports and SafeSpace","reports")}
+ ${managementLink("Organisations and partners","organisations")}
+ ${managementLink("Community and advocacy","rooms")}
+ ${managementLink("System security and audit","security")}
+ ${managementLink("Notifications and announcements","notifications")}
+ </div></div>`);
+}
+function managementLink(label,page){
+ return `<div class="card"><strong>${label}</strong><div class="actions">
+ <button class="btn secondary" onclick="navigate('${page}')">Manage</button></div></div>`;
 }
 
-/* ---------- ASSETS ---------- */
-
-async function loadAssets(){
-  const data=await api("commandAssets");
-  currentData.assets=data;
-  const rows=getRows(data,["assets","items","records"]);
-  render("Asset Matrix","Organisational asset information supplied by the backend.",
-    `<div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
-}
-
-/* ---------- EXECUTIVE ---------- */
-
+/* EXECUTIVE AND ANALYTICS */
 async function loadExecutive(){
-  const data=await api("commandExecutive");
-  currentData.executive=data;
-  render("Executive Intelligence","Executive information returned by the backend.",
-    `<div class="card"><pre>${esc(JSON.stringify(data,null,2))}</pre></div>`);
+ const r=await api("commandExecutive");
+ setBody(`<div class="card"><h3>Executive Intelligence</h3>
+ <pre>${escapeHtml(JSON.stringify(r,null,2))}</pre></div>`);
 }
-
-/* ---------- OBSERVATORY ---------- */
-
-async function loadObservatory(){
-  const results=await Promise.allSettled([
-    api("commandSystemHealth"),
-    api("commandActivity")
-  ]);
-  const health=results[0].status==="fulfilled"?results[0].value:null;
-  const activity=results[1].status==="fulfilled"?results[1].value:null;
-  currentData.observatory={health,activity};
-
-  render("System Observatory","Backend monitoring and recorded system activity.",
-    `<div class="two-col">
-      <div class="card"><div class="panel-title">System health</div>
-        ${health?`<pre>${esc(JSON.stringify(health,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
-      </div>
-      <div class="card"><div class="panel-title">System activity</div>
-        ${activity?`<pre>${esc(JSON.stringify(activity,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
-      </div>
-    </div>`);
-}
-
-/* ---------- USERS ---------- */
-
-async function loadUsers(){
-  const data=await api("adminUsers");
-  currentData.users=data;
-  const rows=getRows(data,["users","items","records"]);
-
-  render("User Management","Registered accounts returned by the administrative backend.",
-    `<div class="card">
-      ${rows.length?tableHTML(rows,[
-        {label:"Name",get:r=>r.name},
-        {label:"Email",get:r=>r.email},
-        {label:"Role",get:r=>r.role},
-        {label:"Status",get:r=>r.status},
-        {label:"Account ID",get:r=>r.id || r.userId}
-      ]):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}
-    </div>`);
-}
-
-/* ---------- STAFF ---------- */
-
-async function loadStaff(){
-  const data=await api("commandStaffList");
-  currentData.staff=data;
-  const rows=getRows(data,["staff","users","items","records","members"]);
-
-  const inviteForm=isSuperAdmin()?`
-    <div class="card" style="margin-bottom:17px">
-      <div class="panel-title">Invite a staff member</div>
-      <div class="form-grid">
-        <label class="field">Full name
-          <input id="inviteName" placeholder="Staff member name">
-        </label>
-        <label class="field">Email address
-          <input id="inviteEmail" type="email" placeholder="staff@example.com">
-        </label>
-        <label class="field wide">Staff role
-          <select id="inviteRole">
-            <option value="executive_admin">Executive Admin</option>
-            <option value="scholarship_officer">Scholarship Officer</option>
-            <option value="internship_officer">Internship Officer</option>
-            <option value="safespace_officer">SafeSpace Officer</option>
-            <option value="community_moderator">Community Moderator</option>
-            <option value="finance_officer">Finance Officer</option>
-          </select>
-        </label>
-      </div>
-      <button class="btn primary" onclick="inviteStaff()">Send staff invitation</button>
-    </div>`:
-    `<div class="notice warning">Only the Super Admin can invite staff members.</div>`;
-
-  render("Staff & Administrators","Staff records and authorised staff invitations.",
-    `${inviteForm}
-    <div class="card">
-      <div class="panel-title">Staff directory</div>
-      ${rows.length?tableHTML(rows,[
-        {label:"Name",get:r=>r.name},
-        {label:"Email",get:r=>r.email},
-        {label:"Role",get:r=>r.role},
-        {label:"Status",get:r=>r.status}
-      ]):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}
-    </div>`);
-}
-
-async function inviteStaff(){
-  if(!isSuperAdmin()){toast("Only the Super Admin can invite staff.");return;}
-  const name=$("inviteName").value.trim();
-  const email=$("inviteEmail").value.trim().toLowerCase();
-  const role=$("inviteRole").value;
-
-  if(!name || !email || !email.includes("@")){
-    toast("Enter a valid name and email address.");return;
-  }
-
-  try{
-    const data=await api("commandInviteStaff",{name,email,role});
-    toast(data.message || "Staff invitation request completed.");
-    await loadStaff();
-  }catch(error){toast(error.message);}
-}
-
-/* ---------- REPORTS AND SAFESPACE ---------- */
-
-async function loadReports(){
-  const results=await Promise.allSettled([
-    api("adminQueue"),
-    hasPermission("safespace.review")?api("getSafeSpaceCases") : Promise.resolve(null)
-  ]);
-
-  const queue=results[0].status==="fulfilled"?results[0].value:null;
-  const safe=results[1].status==="fulfilled"?results[1].value:null;
-  currentData.reports={queue,safe};
-
-  const items=getRows(queue,["items","queue","records"]);
-  const cases=getRows(safe,["cases","items"]);
-
-  let html=`
-    <div class="notice">
-      The general review queue and private SafeSpace case system are kept separate. Private SafeSpace case details are only requested when your account has the required permission.
-    </div>
-    <div class="card">
-      <div class="panel-title">General review queue</div>
-      ${items.length?tableHTML(items,[
-        {label:"Type",get:r=>r.type},
-        {label:"Name / Title",get:r=>r.name || r.title},
-        {label:"Description",get:r=>r.description},
-        {label:"Status",get:r=>r.status || "pending"},
-        {label:"Record ID",get:r=>r.id}
-      ]):`<div class="empty">No general review items returned.</div>`}
-    </div>`;
-
-  if(hasPermission("safespace.review")){
-    html+=`
-      <div class="card" style="margin-top:18px">
-        <div class="panel-title">Private SafeSpace cases</div>
-        <div class="notice warning">
-          Confidential information. Only authorised SafeSpace reviewers should open these records.
-        </div>
-        ${cases.length?tableHTML(cases,[
-          {label:"Case ID",get:r=>r.id},
-          {label:"Subject",get:r=>r.reason},
-          {label:"Status",get:r=>statusTag(r.status)},
-          {label:"Submitted",get:r=>r.createdAt},
-          {label:"Action",get:r=>`<button class="btn primary" onclick="openSafeSpaceCase('${esc(r.id)}')">Open case</button>`}
-        ]):`<div class="empty">No pending or available SafeSpace cases returned.</div>`}
-        <button class="btn" onclick="loadReports()">Refresh cases</button>
-        <div id="safeCaseDetail" class="case-detail"></div>
-      </div>`;
-  }else{
-    html+=`<div class="notice warning" style="margin-top:18px">
-      Your account does not have the SafeSpace review permission. Private case details are not available.
-    </div>`;
-  }
-
-  render("Reports & Cases","General review queue and private SafeSpace case management.",html);
-}
-
-async function openSafeSpaceCase(caseId){
-  if(!hasPermission("safespace.review")){
-    toast("You are not authorised to open SafeSpace cases.");return;
-  }
-
-  const container=$("safeCaseDetail");
-  if(container) container.innerHTML=`<div class="empty">Loading private case...</div>`;
-
-  try{
-    const data=await api("getSafeSpaceCase",{caseId});
-    const item=data.case;
-    if(!item) throw new Error("Case details were not returned.");
-
-    currentSafeSpaceCase=item;
-
-    $("safeCaseDetail").innerHTML=`
-      <div class="card">
-        <div class="panel-title">Private case details</div>
-        <p><strong>Case ID:</strong> ${esc(item.id)}</p>
-        <p><strong>Subject:</strong> ${esc(item.reason)}</p>
-        <p><strong>Details:</strong></p>
-        <pre>${esc(item.details)}</pre>
-        <hr style="border-color:var(--border)">
-        <p><strong>Reporter:</strong> ${esc(item.reporter?.name || "Not supplied")}</p>
-        <p><strong>Reporter email:</strong> ${esc(item.reporter?.email || "Not supplied")}</p>
-        <p><strong>Contact preference:</strong> ${esc(item.reporter?.contactPreference || "none")}</p>
-        <p><strong>Submitted:</strong> ${esc(item.createdAt || "")}</p>
-        <label class="field">Case status
-          <select id="safeCaseStatus">
-            ${["pending","in_review","resolved","rejected"].map(s=>
-              `<option value="${s}" ${item.status===s?"selected":""}>${s.replace(/_/g," ")}</option>`
-            ).join("")}
-          </select>
-        </label>
-        <label class="field">Resolution / reviewer notes
-          <textarea id="safeCaseResolution">${esc(item.resolution || "")}</textarea>
-        </label>
-        <button class="btn primary" onclick="saveSafeSpaceCase()">Save case update</button>
-      </div>`;
-  }catch(error){
-    if(container) container.innerHTML=`<div class="notice error">${esc(error.message)}</div>`;
-  }
-}
-
-async function saveSafeSpaceCase(){
-  if(!currentSafeSpaceCase || !hasPermission("safespace.review")){
-    toast("No authorised case is selected.");return;
-  }
-
-  const status=$("safeCaseStatus").value;
-  const resolution=$("safeCaseResolution").value.trim();
-
-  if(!confirm("Save this SafeSpace case update?")) return;
-
-  try{
-    await api("updateSafeSpaceCase",{
-      caseId:currentSafeSpaceCase.id,
-      status,
-      resolution
-    });
-    toast("SafeSpace case updated.");
-    await loadReports();
-  }catch(error){toast(error.message);}
-}
-
-/* ---------- OPPORTUNITIES ---------- */
-
-async function loadOpportunities(){
-  const data=await api("adminQueue");
-  currentData.opportunities=data;
-  const all=getRows(data,["items","queue","records"]);
-  const rows=all.filter(x=>x.type==="opportunity");
-
-  render("Opportunities",
-    "Pending opportunity submissions and attached files.",
-    `<div class="notice">
-      Pending opportunities are shown only to staff authorised to review their category. Attachments remain private until an opportunity is approved.
-    </div>
-    <div class="card">
-      <div class="panel-title">Opportunity review queue</div>
-      ${rows.length?tableHTML(rows,[
-        {label:"Title",get:r=>r.title},
-        {label:"Category",get:r=>r.category},
-        {label:"Deadline",get:r=>r.deadline},
-        {label:"Description",get:r=>r.description},
-        {label:"Flyer",get:r=>r.flyerAvailable?`<button class="btn" onclick="openReviewAttachment('${esc(r.id)}','flyer')">View flyer</button>`:"Not attached"},
-        {label:"Document",get:r=>r.documentAvailable?`<button class="btn" onclick="openReviewAttachment('${esc(r.id)}','document')">View document</button>`:"Not attached"},
-        {label:"ID",get:r=>r.id}
-      ]):`<div class="empty">No pending opportunities available to your account.</div>`}
-    </div>
-    <div class="notice warning" style="margin-top:15px">
-      Approval and rejection controls are not displayed because the precise reviewItem request fields must match your deployed backend. This avoids sending an incorrect approval command.
-    </div>`);
-}
-
-async function openReviewAttachment(opportunityId,kind){
-  try{
-    const data=await api("getReviewAttachment",{opportunityId,kind});
-    if(!data.base64) throw new Error("The backend did not return the attachment.");
-
-    const binary=atob(data.base64);
-    const bytes=new Uint8Array(binary.length);
-    for(let i=0;i<binary.length;i++) bytes[i]=binary.charCodeAt(i);
-
-    const blob=new Blob([bytes],{type:data.mimeType || "application/octet-stream"});
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");
-    a.href=url;
-    a.download=data.name || "opportunity-attachment";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),30000);
-    toast("Attachment retrieved securely.");
-  }catch(error){toast(error.message);}
-}
-
-/* ---------- COMMUNITY MODERATION ---------- */
-
-async function loadCommunity(){
-  if(!hasPermission("community.review")){
-    render("Community Posts","Community moderation",
-      `<div class="notice warning">Your account does not have permission to access the moderation feed.</div>`);
-    return;
-  }
-
-  const data=await api("listModerationFeed");
-  currentData.community=data;
-  const rows=getRows(data,["items","posts","feed","records"]);
-
-  render("Community Posts",
-    "Community content available to authorised moderators.",
-    `<div class="notice">
-      This feed is restricted to staff with the community.review permission.
-    </div>
-    <div class="card">
-      ${rows.length?tableHTML(rows,[
-        {label:"Member",get:r=>r.name},
-        {label:"Post",get:r=>r.text},
-        {label:"Status",get:r=>statusTag(r.status)},
-        {label:"Date",get:r=>r.createdAt},
-        {label:"Post ID",get:r=>r.id}
-      ]):`<div class="empty">No community posts returned.</div>`}
-    </div>`);
-}
-
-/* ---------- ANNOUNCEMENTS ---------- */
-
-async function loadAnnouncements(){
-  const data=await api("listAnnouncements");
-  currentData.announcements=data;
-  const rows=getRows(data,["announcements","items","records"]);
-
-  const form=isSuperAdmin()?`
-    <div class="card" style="margin-bottom:17px">
-      <div class="panel-title">Publish official announcement</div>
-      <label class="field">Announcement title
-        <input id="announcementTitle" placeholder="Enter announcement title">
-      </label>
-      <label class="field">Announcement message
-        <textarea id="announcementMessage" placeholder="Write the announcement"></textarea>
-      </label>
-      <label class="field">Announcement category
-        <select id="announcementCategory">
-          <option value="general">General / Public</option>
-          <option value="safespace">SafeSpace / Restricted</option>
-          <option value="finance">Finance / Restricted</option>
-        </select>
-      </label>
-      <button class="btn primary" onclick="publishAnnouncement()">Publish announcement</button>
-    </div>`:
-    `<div class="notice warning">Only the Super Admin can publish announcements through this interface.</div>`;
-
-  render("Announcements","Official HERSPHERE communications.",
-    `${form}
-    <div class="card">
-      <div class="panel-title">Announcements visible to your account</div>
-      ${rows.length?tableHTML(rows,[
-        {label:"Title",get:r=>r.title},
-        {label:"Message",get:r=>r.message},
-        {label:"Category",get:r=>r.category},
-        {label:"Date",get:r=>r.createdAt}
-      ]):`<div class="empty">No announcements available.</div>`}
-    </div>`);
-}
-
-async function publishAnnouncement(){
-  if(!isSuperAdmin()){toast("Only the Super Admin can publish announcements.");return;}
-
-  const title=$("announcementTitle").value.trim();
-  const message=$("announcementMessage").value.trim();
-  const category=$("announcementCategory").value;
-
-  if(!title || !message){toast("Enter an announcement title and message.");return;}
-
-  try{
-    const data=await api("adminPublishAnnouncement",{title,message,category});
-    toast(data.message || "Announcement request completed.");
-    await loadAnnouncements();
-  }catch(error){toast(error.message);}
-}
-
-/* ---------- NOTIFICATIONS ---------- */
-
-async function loadNotifications(){
-  const data=await api("myNotifications");
-  currentData.notifications=data;
-  const rows=getRows(data,["notifications","items","records"]);
-
-  render("Notifications","Notifications for the currently authenticated account.",
-    `<div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
-}
-
-/* ---------- ANALYTICS ---------- */
-
 async function loadAnalytics(){
-  const results=await Promise.allSettled([
-    api("adminDashboard"),
-    api("commandOverview")
-  ]);
-  const dashboard=results[0].status==="fulfilled"?results[0].value:null;
-  const overview=results[1].status==="fulfilled"?results[1].value:null;
-
-  render("Analytics","Available organisational statistics from the backend.",
-    `<div class="two-col">
-      <div class="card"><div class="panel-title">Administrative dashboard</div>
-        ${dashboard?`<pre>${esc(JSON.stringify(dashboard,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
-      </div>
-      <div class="card"><div class="panel-title">Command overview</div>
-        ${overview?`<pre>${esc(JSON.stringify(overview,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
-      </div>
-    </div>`);
+ const r=await api("adminDashboard");
+ setBody(`<div class="card"><h3>Platform Analytics</h3>
+ <pre>${escapeHtml(JSON.stringify(r,null,2))}</pre></div>`);
 }
 
-/* ---------- SYSTEM HEALTH ---------- */
-
-async function loadHealth(){
-  const results=await Promise.allSettled([
-    healthCheck(),
-    api("commandSystemHealth")
-  ]);
-  const publicHealth=results[0].status==="fulfilled"?results[0].value:null;
-  const systemHealth=results[1].status==="fulfilled"?results[1].value:null;
-
-  render("System Health","Backend health information and connection status.",
-    `<div class="two-col">
-      <div class="card"><div class="panel-title">Apps Script health response</div>
-        ${publicHealth?`<pre>${esc(JSON.stringify(publicHealth,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
-      </div>
-      <div class="card"><div class="panel-title">Command system health</div>
-        ${systemHealth?`<pre>${esc(JSON.stringify(systemHealth,null,2))}</pre>`:`<div class="empty">Unavailable.</div>`}
-      </div>
-    </div>`);
+/* USER MANAGEMENT */
+async function loadUsers(){
+ const r=await api("adminUsers");
+ const users=recordsFrom(r,"users","items");
+ const rows=users.map(u=>`<tr>
+ <td>${escapeHtml(u.name||u.fullName||"—")}</td>
+ <td>${escapeHtml(u.email||"—")}</td>
+ <td>${escapeHtml(u.role||"member")}</td>
+ <td>${statusTag(u.status)}</td>
+ <td><button class="btn small" onclick="changeUserStatus('${escapeHtml(u.id)}','active')">Activate</button>
+ <button class="btn small danger" onclick="changeUserStatus('${escapeHtml(u.id)}','suspended')">Suspend</button></td>
+ </tr>`);
+ setBody(`<div class="card"><div class="section-heading"><h3>Registered users</h3>
+ <button class="btn secondary" onclick="loadUsers()">Refresh</button></div>
+ ${table(["Name","Email","Role","Status","Actions"],rows)}</div>`);
+}
+async function changeUserStatus(userId,status){
+ if(!confirm(`Change this user's status to ${status}?`))return;
+ try{await api("adminChangeUserStatus",{userId,status});alert("User status updated.");loadUsers()}
+ catch(e){alert(e.message)}
 }
 
-/* ---------- AUDIT LOG ---------- */
-
-async function loadAudit(){
-  const data=await api("adminAudit");
-  currentData.audit=data;
-  const rows=getRows(data,["audit","logs","items","records"]);
-
-  render("Audit Log","Administrative activity records supplied by the backend.",
-    `<div class="card">${rows.length?simpleTable(rows):`<pre>${esc(JSON.stringify(data,null,2))}</pre>`}</div>`);
+/* STAFF */
+async function loadStaff(){
+ const r=await api("commandStaffList");
+ const staff=recordsFrom(r,"staff","users","items");
+ const rows=staff.map(s=>`<tr>
+ <td>${escapeHtml(s.name||s.email)}</td><td>${escapeHtml(s.email)}</td>
+ <td>${escapeHtml(s.role||"")}</td><td>${statusTag(s.status)}</td>
+ </tr>`);
+ setBody(`<div class="card"><h3>Invite staff member</h3>
+ <div class="form-grid">
+ <div class="field"><label>Staff email</label><input id="staffEmail" type="email"></div>
+ <div class="field"><label>Role</label><select id="staffRole">
+ <option value="executive_admin">Executive Administrator</option>
+ <option value="scholarship_officer">Scholarship Officer</option>
+ <option value="internship_officer">Internship Officer</option>
+ <option value="safespace_officer">SafeSpace Officer</option>
+ <option value="community_moderator">Community Moderator</option>
+ <option value="finance_officer">Finance Officer</option>
+ </select></div></div>
+ <button class="btn" onclick="inviteStaff()">Send staff invitation</button>
+ </div>
+ <div class="card"><h3>Staff directory</h3>${table(["Name","Email","Role","Status"],rows)}</div>`);
+}
+async function inviteStaff(){
+ try{await api("commandInviteStaff",{email:val("staffEmail"),role:val("staffRole")});
+ alert("Invitation request submitted.");loadStaff()}
+ catch(e){alert(e.message)}
 }
 
-/* ---------- SETTINGS ---------- */
+/* OPPORTUNITIES */
+async function loadOpportunities(){
+ const r=await api("adminQueue");
+ const items=recordsFrom(r,"items","queue","opportunities");
+ const rows=items.map(x=>`<tr><td>${escapeHtml(x.title||"")}</td>
+ <td>${escapeHtml(x.category||x.type||"")}</td><td>${escapeHtml(x.createdBy||"")}</td>
+ <td>${statusTag(x.status)}</td><td>
+ <button class="btn small" onclick="reviewItem('${escapeHtml(x.id)}','approved')">Approve</button>
+ <button class="btn small danger" onclick="reviewItem('${escapeHtml(x.id)}','rejected')">Reject</button>
+ </td></tr>`);
+ setBody(`<div class="card"><h3>Opportunity review queue</h3>
+ <p class="muted">Review submitted scholarships, grants, internships, employment, training, fellowships and other opportunities.</p>
+ ${table(["Title","Category","Submitted by","Status","Review"],rows)}</div>`);
+}
+async function reviewItem(id,decision){
+ const notes=prompt("Add a review note (optional):","")||"";
+ try{await api("reviewItem",{id,decision,notes});alert("Review submitted.");loadOpportunities()}
+ catch(e){alert(e.message)}
+}
 
+/* REPORTS AND SAFESPACE */
+async function loadReports(){
+ const r=await api("adminQueue");
+ const items=recordsFrom(r,"reports","items","queue");
+ setBody(`<div class="card"><h3>Reports and SafeSpace review</h3>
+ <p class="muted">Handle sensitive reports only through authorised staff accounts. Do not export or expose private report details unnecessarily.</p>
+ ${table(["Reference","Type","Status","Date"],items.map(x=>`<tr>
+ <td>${escapeHtml(x.id||"")}</td><td>${escapeHtml(x.category||x.type||"Report")}</td>
+ <td>${statusTag(x.status)}</td><td>${escapeHtml(x.createdAt||"")}</td></tr>`))}
+ </div>`);
+}
+
+/* ORGANISATIONS */
+async function loadOrganisations(){
+ const r=await safeCall("adminQueue");
+ const items=recordsFrom(r,"organisations","organizations");
+ setBody(`<div class="card"><h3>Organisation management</h3>
+ <p class="muted">Review organisation registrations and partnership requests.</p>
+ ${table(["Organisation","Email","Status"],items.map(x=>`<tr>
+ <td>${escapeHtml(x.name||"")}</td><td>${escapeHtml(x.email||"")}</td>
+ <td>${statusTag(x.status)}</td></tr>`))}</div>`);
+}
+
+/* COURSES AND COURSE BUILDER */
+async function loadCourses(){
+ const [courseResult,enrolResult]=await Promise.all([
+  api("listCourses"),api("myEnrollments")
+ ]);
+ cachedCourses=recordsFrom(courseResult,"courses","items");
+ cachedEnrollments=recordsFrom(enrolResult,"enrollments","items");
+
+ const rows=cachedCourses.map(c=>`<tr>
+ <td>${escapeHtml(c.title)}</td><td>${escapeHtml(c.category)}</td>
+ <td>${escapeHtml(c.level)}</td><td>${statusTag(c.status)}</td>
+ <td><button class="btn small" onclick="editCourse('${escapeHtml(c.id)}')">Edit</button>
+ <button class="btn small secondary" onclick="reviewCourse('${escapeHtml(c.id)}','approved')">Approve</button>
+ <button class="btn small danger" onclick="reviewCourse('${escapeHtml(c.id)}','rejected')">Reject</button>
+ </td></tr>`);
+
+ setBody(`
+ <div class="card">
+ <h3>Create a course</h3>
+ <div class="form-grid">
+  <div class="field"><label>Course title</label><input id="courseTitle" placeholder="e.g. Introduction to Digital Skills"></div>
+  <div class="field"><label>Category</label><select id="courseCategory">
+   <option>Education</option><option>Technology</option><option>Business</option>
+   <option>Leadership</option><option>Film and Media</option><option>Personal Development</option>
+   <option>Other</option></select></div>
+  <div class="field"><label>Level</label><select id="courseLevel">
+   <option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+  <div class="field"><label>Duration</label><input id="courseDuration" placeholder="e.g. 6 weeks"></div>
+  <div class="field"><label>Instructor</label><input id="courseInstructor"></div>
+  <div class="field"><label>Course content URL (optional)</label><input id="courseUrl" placeholder="https://"></div>
+  <div class="field full"><label>Description</label><textarea id="courseDescription"></textarea></div>
+ </div>
+ <button class="btn" onclick="createCourse()">Create course</button>
+ </div>
+
+ <div class="card">
+ <div class="section-heading"><h3>Course Builder — Modules and Lessons</h3>
+ <span class="status">Course workspace</span></div>
+ <p class="muted">Select a course to organise its modules and lessons. The lesson editor is prepared for the module and lesson backend routes.</p>
+ <div class="field"><label>Select course</label>
+ <select id="builderCourse" onchange="loadCourseBuilder()">
+ <option value="">Choose a course</option>
+ ${cachedCourses.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join("")}
+ </select></div>
+ <div id="builderArea"><div class="empty">Select a course to open its lesson workspace.</div></div>
+ </div>
+
+ <div class="card"><h3>Course records</h3>
+ ${table(["Course","Category","Level","Status","Actions"],rows)}
+ </div>`);
+}
+async function createCourse(){
+ try{
+  await api("createCourse",{
+   title:val("courseTitle"),category:val("courseCategory"),
+   level:val("courseLevel"),duration:val("courseDuration"),
+   instructor:val("courseInstructor"),contentUrl:val("courseUrl"),
+   description:val("courseDescription")
+  });
+  alert("Course submitted.");
+  loadCourses();
+ }catch(e){alert(e.message)}
+}
+async function editCourse(id){
+ const c=cachedCourses.find(x=>String(x.id)===String(id));
+ if(!c)return;
+ const title=prompt("Course title:",c.title||"");
+ if(title===null)return;
+ alert("Your current Version 6.0.0 backend supports course creation and review. A course update route must be added before editing can be saved.");
+}
+async function reviewCourse(courseId,decision){
+ try{await api("reviewCourse",{courseId,decision});alert("Course review submitted.");loadCourses()}
+ catch(e){alert(e.message)}
+}
+async function loadCourseBuilder(){
+ const courseId=val("builderCourse");
+ if(!courseId)return;
+ $("builderArea").innerHTML=`
+ <div class="notice">You can prepare course structure here. Permanent module and lesson saving requires the matching CourseModules and CourseLessons backend routes.</div>
+ <div class="form-grid">
+  <div class="field"><label>Module title</label><input id="moduleTitle" placeholder="Module 1: Introduction"></div>
+  <div class="field"><label>Module order</label><input id="moduleOrder" type="number" value="1"></div>
+  <div class="field full"><label>Module description</label><textarea id="moduleDescription"></textarea></div>
+ </div>
+ <button class="btn" onclick="saveModule('${escapeHtml(courseId)}')">Save module</button>
+ <hr style="border-color:var(--border);margin:20px 0">
+ <div class="form-grid">
+  <div class="field"><label>Lesson title</label><input id="lessonTitle"></div>
+  <div class="field"><label>Module ID</label><input id="lessonModuleId" placeholder="Module ID"></div>
+  <div class="field full"><label>Lesson description</label><textarea id="lessonDescription"></textarea></div>
+  <div class="field full"><label>Paste lesson content</label><textarea id="lessonContent" style="min-height:170px" placeholder="Paste your lesson notes, teaching material or instructions here..."></textarea></div>
+  <div class="field"><label>YouTube or video URL</label><input id="lessonVideo" placeholder="https://"></div>
+  <div class="field"><label>PDF or reading material URL</label><input id="lessonResource" placeholder="https://"></div>
+  <div class="field"><label>Lesson order</label><input id="lessonOrder" type="number" value="1"></div>
+ </div>
+ <button class="btn" onclick="saveLesson('${escapeHtml(courseId)}')">Save lesson</button>
+ <div id="lessonBuilderMessage"></div>`;
+}
+async function saveModule(courseId){
+ try{
+  await api("createCourseModule",{
+   courseId,title:val("moduleTitle"),description:val("moduleDescription"),
+   order:Number(val("moduleOrder")||1)
+  });
+  $("lessonBuilderMessage").innerHTML=message("Module saved.");
+ }catch(e){$("lessonBuilderMessage").innerHTML=message(e.message,true)}
+}
+async function saveLesson(courseId){
+ try{
+  await api("createCourseLesson",{
+   courseId,moduleId:val("lessonModuleId"),title:val("lessonTitle"),
+   description:val("lessonDescription"),content:val("lessonContent"),
+   videoUrl:val("lessonVideo"),resourceUrl:val("lessonResource"),
+   order:Number(val("lessonOrder")||1)
+  });
+  $("lessonBuilderMessage").innerHTML=message("Lesson saved.");
+ }catch(e){$("lessonBuilderMessage").innerHTML=message(e.message,true)}
+}
+
+/* ENROLMENT AND PROGRESS */
+async function loadLearning(){
+ const r=await api("learningDashboard");
+ const d=r.dashboard||r.data||r;
+ const rows=cachedEnrollments.map(e=>`<tr>
+ <td>${escapeHtml(e.courseTitle||e.title||e.courseId)}</td>
+ <td>${escapeHtml(e.status||"enrolled")}</td>
+ <td>${escapeHtml(e.progress??0)}%</td></tr>`);
+ setBody(`<div class="grid">
+ ${statCard("Enrolments",d.totalEnrollments??cachedEnrollments.length)}
+ ${statCard("Completed courses",d.completedCourses??0)}
+ ${statCard("Learning activities",d.totalActivities??0)}
+ ${statCard("Current streak",d.currentStreak??0,"Days")}
+ </div><div class="card"><h3>My course enrolments</h3>
+ ${table(["Course","Status","Progress"],rows)}</div>
+ <div class="card"><h3>Record learning progress</h3>
+ <div class="field"><label>Course</label><select id="progressCourse">
+ ${cachedCourses.map(c=>`<option value="${escapeHtml(c.id)}">${escapeHtml(c.title)}</option>`).join("")}
+ </select></div>
+ <div class="field"><label>Module or lesson ID</label><input id="progressModule" placeholder="Enter module ID"></div>
+ <button class="btn" onclick="recordProgress()">Mark module complete</button></div>`);
+}
+async function recordProgress(){
+ try{
+  await api("updateLearningProgress",{
+   courseId:val("progressCourse"),moduleId:val("progressModule"),completed:true
+  });
+  alert("Progress updated.");loadLearning();
+ }catch(e){alert(e.message)}
+}
+async function loadStreaks(){
+ const r=await api("learningDashboard");
+ setBody(`<div class="card"><h3>Learning streaks and activity</h3>
+ <pre>${escapeHtml(JSON.stringify(r.dashboard||r.data||r,null,2))}</pre></div>`);
+}
+
+/* BADGES */
+async function loadBadges(){
+ const r=await api("listBadges");
+ const items=recordsFrom(r,"badges","items");
+ setBody(`<div class="card"><h3>Badges and rewards</h3>
+ ${table(["Badge","Description","Requirement"],items.map(b=>`<tr>
+ <td>${escapeHtml(b.name||b.title)}</td><td>${escapeHtml(b.description)}</td>
+ <td>${escapeHtml(b.requirement||"")}</td></tr>`))}
+ </div>`);
+}
+
+/* PROFILES */
+async function loadProfiles(){
+ const r=await safeCall("adminUsers");
+ const users=recordsFrom(r,"users","items");
+ setBody(`<div class="card"><h3>Personal profiles</h3>
+ ${table(["Name","Email","Role","Status"],objRows(users,["name","email","role","status"]))}
+ </div>`);
+}
+
+/* DIGITAL CV */
+async function loadCV(){
+ setBody(`<div class="card"><h3>Digital CV management</h3>
+ <p class="muted">Members maintain their personal CV information through their account. This area provides an administrative overview when the backend returns CV records.</p>
+ <button class="btn secondary" onclick="loadCVRecords()">Load CV records</button>
+ <div id="cvRecords"></div></div>`);
+}
+async function loadCVRecords(){
+ try{
+  const r=await api("listCVProfiles");
+  const items=recordsFrom(r,"profiles","cvs","items");
+  $("cvRecords").innerHTML=table(["Member","Email","Updated"],items.map(x=>`<tr>
+  <td>${escapeHtml(x.name||"")}</td><td>${escapeHtml(x.email||"")}</td>
+  <td>${escapeHtml(x.updatedAt||"")}</td></tr>`));
+ }catch(e){$("cvRecords").innerHTML=message(e.message,true)}
+}
+
+/* SKILLS AND ACHIEVEMENTS */
+async function loadSkills(){
+ setBody(`<div class="card"><h3>Skills and achievements</h3>
+ <p class="muted">Manage verification of skills and achievements submitted by members.</p>
+ <button class="btn secondary" onclick="loadSkillRecords()">Load submissions</button>
+ <div id="skillRecords"></div></div>`);
+}
+async function loadSkillRecords(){
+ try{
+  const r=await api("listSkills");
+  const items=recordsFrom(r,"skills","items");
+  $("skillRecords").innerHTML=table(["Member","Skill","Status","Action"],items.map(x=>`<tr>
+  <td>${escapeHtml(x.userId||"")}</td><td>${escapeHtml(x.name||x.skill||"")}</td>
+  <td>${statusTag(x.status)}</td><td><button class="btn small" onclick="verifySkill('${escapeHtml(x.id)}')">Verify</button></td></tr>`));
+ }catch(e){$("skillRecords").innerHTML=message(e.message,true)}
+}
+async function verifySkill(id){
+ try{await api("verifySkill",{skillId:id});alert("Verification submitted.");loadSkillRecords()}
+ catch(e){alert(e.message)}
+}
+
+/* MEMBERSHIPS */
+async function loadMemberships(){
+ const r=await safeCall("listMembershipPlans");
+ const plans=recordsFrom(r,"plans","items");
+ setBody(`<div class="card"><h3>Membership plans</h3>
+ <p class="muted">Review membership packages and fees.</p>
+ ${table(["Plan","Price","Duration","Status"],plans.map(p=>`<tr>
+ <td>${escapeHtml(p.name||p.title)}</td><td>${escapeHtml(p.price)}</td>
+ <td>${escapeHtml(p.duration)}</td><td>${statusTag(p.status)}</td></tr>`))}
+ </div>`);
+}
+
+/* PAYMENTS */
+async function loadPayments(){
+ const r=await safeCall("listPayments");
+ const payments=recordsFrom(r,"payments","items");
+ setBody(`<div class="card"><h3>Payment verification</h3>
+ <p class="muted">Verify payment evidence manually before activating a membership or service.</p>
+ ${table(["Reference","Member","Amount","Status","Action"],payments.map(p=>`<tr>
+ <td>${escapeHtml(p.id||p.reference)}</td><td>${escapeHtml(p.userId||p.email)}</td>
+ <td>${escapeHtml(p.amount)}</td><td>${statusTag(p.status)}</td>
+ <td><button class="btn small" onclick="verifyPayment('${escapeHtml(p.id)}')">Verify</button></td>
+ </tr>`))}</div>`);
+}
+async function verifyPayment(id){
+ if(!confirm("Confirm that you have checked this payment?"))return;
+ try{await api("verifyPayment",{paymentId:id});alert("Payment verification submitted.");loadPayments()}
+ catch(e){alert(e.message)}
+}
+
+/* COMMUNITY ROOMS */
+async function loadRooms(){
+ const r=await safeCall("listCommunityRooms");
+ const rooms=recordsFrom(r,"rooms","items");
+ setBody(`<div class="card"><h3>Community rooms</h3>
+ ${table(["Room","Description","Status"],rooms.map(x=>`<tr>
+ <td>${escapeHtml(x.name||x.title)}</td><td>${escapeHtml(x.description)}</td>
+ <td>${statusTag(x.status)}</td></tr>`))}
+ </div>`);
+}
+
+/* ADVOCACY */
+async function loadAdvocacy(){
+ const r=await safeCall("listAdvocacyCampaigns");
+ const items=recordsFrom(r,"campaigns","items");
+ setBody(`<div class="card"><h3>Advocacy campaigns</h3>
+ ${table(["Campaign","Description","Status"],items.map(x=>`<tr>
+ <td>${escapeHtml(x.title||x.name)}</td><td>${escapeHtml(x.description)}</td>
+ <td>${statusTag(x.status)}</td></tr>`))}
+ </div>`);
+}
+
+/* PARTNER ACCESS */
+async function loadPartners(){
+ const r=await safeCall("listPartnerRequests");
+ const items=recordsFrom(r,"requests","items");
+ setBody(`<div class="card"><h3>Partner access management</h3>
+ <p class="muted">Partner access to member records must follow the member consent process.</p>
+ ${table(["Partner","Member","Requested scope","Status"],items.map(x=>`<tr>
+ <td>${escapeHtml(x.partnerName||x.partnerId)}</td>
+ <td>${escapeHtml(x.memberId)}</td><td>${escapeHtml(x.scope)}</td>
+ <td>${statusTag(x.status)}</td></tr>`))}
+ </div>`);
+}
+
+/* NOTIFICATIONS */
+async function loadNotifications(){
+ setBody(`<div class="card"><h3>Notification preferences</h3>
+ <p class="muted">Manage platform notification settings and member notification preferences.</p>
+ <div class="field"><label>Notification type</label>
+ <select id="notificationType"><option>Announcements</option><option>Opportunities</option>
+ <option>Learning</option><option>Community</option><option>Membership</option></select></div>
+ <div class="field"><label>Enabled</label><select id="notificationEnabled">
+ <option value="true">Enabled</option><option value="false">Disabled</option></select></div>
+ <button class="btn" onclick="saveNotificationPreference()">Save preference</button>
+ </div>`);
+}
+async function saveNotificationPreference(){
+ try{
+  await api("updateNotificationPreferences",{
+   type:val("notificationType"),enabled:val("notificationEnabled")==="true"
+  });
+  alert("Notification preference submitted.");
+ }catch(e){alert(e.message)}
+}
+
+/* ANNOUNCEMENTS */
+async function loadAnnouncements(){
+ setBody(`<div class="card"><h3>Publish announcement</h3>
+ <div class="field"><label>Announcement title</label><input id="announcementTitle"></div>
+ <div class="field"><label>Announcement message</label><textarea id="announcementBody"></textarea></div>
+ <div class="field"><label>Audience</label><select id="announcementAudience">
+ <option value="all">Everyone</option><option value="members">Members</option>
+ <option value="staff">Staff</option></select></div>
+ <button class="btn" onclick="publishAnnouncement()">Publish announcement</button>
+ </div>`);
+}
+async function publishAnnouncement(){
+ try{
+  await api("publishAnnouncement",{
+   title:val("announcementTitle"),body:val("announcementBody"),
+   audience:val("announcementAudience")
+  });
+  alert("Announcement submitted.");
+ }catch(e){alert(e.message)}
+}
+
+/* SYSTEM SECTIONS */
+async function systemPage(action,title){
+ const r=await api(action);
+ setBody(`<div class="card"><h3>${title}</h3>
+ <pre>${escapeHtml(JSON.stringify(r,null,2))}</pre></div>`);
+}
+async function loadThreats(){await systemPage("commandSecurity","Threat Intelligence")}
+async function loadAssets(){await systemPage("commandAssets","Asset Matrix")}
+async function loadObservatory(){await systemPage("commandActivity","System Observatory")}
+async function loadHealth(){await systemPage("commandSystemHealth","System Health")}
+async function loadSecurity(){await systemPage("commandSecurity","Security Centre")}
+async function loadAudit(){await systemPage("adminAudit","Audit Log")}
+
+/* SETTINGS */
 async function loadSettings(){
-  const data=await api("commandGetSettings");
-  currentData.settings=data;
-
-  render("Settings","Settings returned by the HERSPHERE backend.",
-    `<div class="notice warning">
-      Settings are displayed here. Editing is not enabled until the exact backend setting-update requirements are confirmed.
-    </div>
-    <div class="card"><pre>${esc(JSON.stringify(data,null,2))}</pre></div>`);
+ const r=await api("commandGetSettings");
+ const settings=r.settings||r.data||{};
+ const rows=Object.entries(settings).map(([k,v])=>`<tr>
+ <td>${escapeHtml(k)}</td><td>${escapeHtml(typeof v==="object"?JSON.stringify(v):v)}</td>
+ </tr>`);
+ setBody(`<div class="card"><h3>Platform settings</h3>
+ ${table(["Setting","Value"],rows)}
+ <hr style="border-color:var(--border);margin:20px 0">
+ <div class="form-grid">
+ <div class="field"><label>Setting name</label><input id="settingKey"></div>
+ <div class="field"><label>Setting value</label><input id="settingValue"></div>
+ </div>
+ <button class="btn" onclick="updateSetting()">Update setting</button>
+ </div>
+ <div class="card"><h3>Maintenance</h3>
+ <p class="muted">Run authorised maintenance tasks.</p>
+ <button class="btn warning" onclick="runMaintenance()">Run maintenance</button></div>`);
+}
+async function updateSetting(){
+ try{await api("commandUpdateSetting",{key:val("settingKey"),value:val("settingValue")});
+ alert("Setting update submitted.");loadSettings()}
+ catch(e){alert(e.message)}
+}
+async function runMaintenance(){
+ if(!confirm("Run the maintenance task?"))return;
+ try{const r=await api("commandRunMaintenance");alert(JSON.stringify(r))}
+ catch(e){alert(e.message)}
 }
 
-/* ---------- STARTUP ---------- */
-
-async function start(){
-  await healthCheck();
-
-  if(!token){
-    $("loginScreen").classList.remove("hidden");
-    return;
-  }
-
-  try{
-    await verifyCurrentUser();
-  }catch(error){
-    token="";
-    currentUser=null;
-    sessionStorage.removeItem(SESSION_KEY);
-    $("loginScreen").classList.remove("hidden");
-    setLoginMessage("Please sign in again. "+error.message);
-  }
-}
-
-start();
+/* STARTUP */
+(async function(){
+ if(sessionToken) await startApp();
+})();
 </script>
 </body>
 </html>
